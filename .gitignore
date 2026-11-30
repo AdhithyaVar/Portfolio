@@ -9,6 +9,10 @@ package-lock.json
 yarn.lock
 pnpm-lock.yaml
 
+# Python
+__pycache__/
+*.pyc
+
 # Logs & temp files
 *.log
 .tempmediaStorage/

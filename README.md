@@ -1,159 +1,110 @@
-# Udhaya Adhithya Varman — Cinematic 3D AI Engineer Portfolio
+# Udhaya Adhithya Varman — AI Engineer Portfolio
 
-A production-grade, responsive, interactive 3D WebGL portfolio website showcasing end-to-end GenAI systems, hybrid RAG pipelines, multi-agent frameworks, and real-time edge computer vision architectures.
+An interactive 3D portfolio built with plain HTML, CSS and JavaScript. Three.js draws one particle cloud that morphs between a robot, a brain, a neural network, a monitor and a keyboard as you scroll. A Projects carousel links to one page per project, each with its own 3D model, an architecture diagram and a write-up.
+
+**Live site:** https://adhithyavar.github.io/Portfolio/ (the path is case-sensitive: `/Portfolio/` works, `/portfolio/` does not)
 
 ---
 
-## Folder Architecture
-
-The project is structured according to production web standards with clean separation of source code, modular section partials, assets, and distribution builds:
+## What is in the repository
 
 ```
 portfolio/
-├── index.html                           # Self-contained, zero-dependency production bundle (deploy-ready)
-├── modular.html                         # Modular development entry point (loads separate CSS & JS)
-├── favicon.svg                          # High-resolution vector icon with futuristic neural/UAV motif
-├── favicon.ico                          # Multi-resolution ICO icon for browser compatibility
-├── .nojekyll                            # Instructs GitHub Pages to serve static files directly without Jekyll
-├── LICENSE                              # Official MIT open-source software license
-├── LICENSES.txt                         # Third-party license attributions (Three.js, fflate, fonts)
-├── robots.txt                           # Web crawler instructions & sitemap locator
-├── sitemap.xml                          # Canonical XML search engine sitemap
-├── _headers                             # Security response headers (Content-Type, Referrer, Permissions)
-├── package.json                         # npm script definitions for development and builds
-├── README.md                            # Comprehensive project guide and deployment handbook
-├── .gitignore                           # Git ignore rules for clean repository management
-├── Udhaya_Adhithya_Varman_Resume.pdf    # Official AI Engineer resume PDF
-├── Adhithya.pdf                         # Resume PDF (root alias matching source submission)
-│
-├── .github/
-│   └── workflows/
-│       └── deploy.yml                   # Automated GitHub Actions workflow for zero-config Pages deployment
-│
-├── index/                               # Modular HTML partials & section components
-│   ├── header.html                      # Navigation bar with responsive glassmorphism pill design
-│   ├── hero.html                        # Section 00: Robot Model + Headline + CTA Buttons
-│   ├── about.html                       # Section 01 & 02: Bio, Background, and Experience Card (Brain)
-│   ├── work.html                        # Section 03: Selected Work & Project Cards (Neural Network)
-│   ├── skills.html                      # Section 04: Technical Expertise & Tooling Matrices
-│   ├── education.html                   # Section 05: Academic Degree & Certifications (Monitor)
-│   ├── contact.html                     # Section 06: Contact info & direct email action (Keyboard)
-│   └── footer.html                      # Semantic footer & copyright mark
-│
-├── src/                                 # Developer source directory
-│   ├── css/
-│   │   └── style.css                    # Master stylesheet with full design tokens & media queries
-│   ├── js/
-│   │   ├── geometry-data.js             # Compressed 3D particle coordinate arrays (~26k points)
-│   │   └── app.js                       # Three.js scene, shaders, camera framing, and render loop
-│   └── build/
-│       └── build.py                     # Python compiler that bundles src/ + index/ into index.html
-│
-├── assets/                              # Production static assets & compiled distributions
-│   ├── css/
-│   │   └── style.css                    # Production stylesheet
-│   ├── js/
-│   │   ├── app.js                       # Application script
-│   │   └── geometry-data.js             # Geometry data
-│   ├── docs/
-│   │   ├── Udhaya_Adhithya_Varman_Resume.pdf # Official AI Engineer resume PDF
-│   │   └── Adhithya.pdf                 # Alternate resume filename
-│   ├── models/
-│   │   └── README.md                    # Technical documentation for the 5 3D models
-│   ├── favicon.svg                      # Asset favicon SVG
-│   └── favicon.ico                      # Asset favicon ICO
-│
-└── assest/                              # Convenience mirror of assets/ (handles common naming patterns)
-    ├── css/
-    ├── js/
-    └── docs/
+├── index.html                 GENERATED. The whole portfolio page in one file (CSS and scripts inlined). Deployed as it is.
+├── projects/                  GENERATED. One page per project; the Details buttons open them.
+├── sitemap.xml                GENERATED. The home page and the project pages.
+├── robots.txt                 Crawler rules and the sitemap address.
+├── og-image.png               1200 x 630 preview image used when a link is shared (Open Graph, Twitter).
+├── apple-touch-icon.png       180 x 180 icon for iOS home screens.
+├── favicon.svg, favicon.ico   Browser icons.
+├── Udhaya_Adhithya_Varman_Resume.pdf   The resume that the Contact section links to.
+├── Adhithya.pdf               The same PDF under a second name, kept so links shared earlier keep working.
+├── assets/docs/, assest/docs/ Copies of the two PDFs at the paths earlier versions of this site published ("assest" is
+│                              the original spelling). Kept only so old links keep working; delete them if none exist.
+├── _headers                   Security headers for hosts that read this file (Netlify, Cloudflare Pages). GitHub Pages ignores it.
+├── .nojekyll                  Makes GitHub Pages serve the files as they are.
+├── .github/workflows/deploy.yml   Publishes the repository root to GitHub Pages on every push to main. It does not build.
+├── LICENSE, LICENSES.txt      MIT licence and third-party notices.
+├── package.json               npm scripts for the dev server and the build. No dependencies.
+├── index/                     One HTML partial per section (work.html is generated).
+├── src/
+│   ├── build/                 build.py (the build), projects_data.py (project content), project_render.py (slides,
+│   │                          project pages, diagrams, head tags, sitemap), projects_removed.py (archive, not built)
+│   ├── css/                   style.css, projects.css (carousel), project-page.css (project pages)
+│   └── js/                    app.js (scene and page logic), geometry-data.js (robot and brain geometry),
+│                              projects.js (carousel), project-models.js and project-page.js (project pages)
+└── docs/                      PROJECT_SLIDES.md (the projects and their pages), 3D_MODELS.md (the 3D models)
 ```
 
----
-
-## Getting Started
-
-### Prerequisites
-- Python 3.8+ (or Node.js 18+ / any local HTTP server)
-- Modern web browser with WebGL 2.0 support (Chrome, Safari, Firefox, Edge)
-
-### Local Development
-
-1. Open your terminal in the `portfolio` folder:
-   ```bash
-   cd portfolio
-   ```
-
-2. Start the local development server:
-   ```bash
-   # Using Python:
-   python -m http.server 8080
-
-   # Or using Node / npm:
-   npm run dev
-   ```
-
-3. Open your browser:
-   - Standalone Production Build: [http://localhost:8080/index.html](http://localhost:8080/index.html)
-   - Modular Development Build: [http://localhost:8080/modular.html](http://localhost:8080/modular.html)
+`index.html`, `projects/*.html`, `index/work.html` and `sitemap.xml` are written by the build. Change the sources and rebuild; edits made to those four are overwritten.
 
 ---
 
-## Build System
+## Run it locally
 
-To recompile `portfolio/index.html` after editing files in `index/`, `src/css/`, or `src/js/`:
+You need Python 3.8 or newer (the build uses only the standard library) and a browser with WebGL.
 
 ```bash
-python src/build/build.py
-# Or:
-npm run build
+cd portfolio
+python src/build/build.py        # on Windows: python src\build\build.py
+python -m http.server 8080       # or: npm run dev
 ```
 
-This merges the HTML partials, inlines the stylesheet and scripts into an ultra-fast, self-contained single-file bundle with zero runtime build dependencies.
+Open http://localhost:8080/index.html. After a rebuild, hard-refresh once (Ctrl+F5).
 
 ---
 
-## 3D WebGL Features & Visual Identity
+## The build
 
-- **5 Morphing 3D Particle Models**:
-  - **Hero**: AI Assistant Robot with subtle pointer-following dynamics.
-  - **About / Experience**: Synaptically active human cerebral cortex.
-  - **Projects / Skills**: Dynamic deep neural network with edge-propagating signal pulses.
-  - **Education**: Stationary desktop monitor locked forward at reference brightness `1.08`.
-  - **Contact**: Hardware keyboard with 360° local rotation at reference brightness `0.40`.
-- **Zero-Jerk Exponential Motion Filter**:
-  - All model positions ($X, Y$) and scales are updated with continuous $C^\infty$ exponential damping ($\approx 100\text{ms}$ smooth relaxation).
-  - Absolutely zero discrete jumping or scale popping during aggressive scrolling.
-- **Responsive Layout Structural Clearance**:
-  - **Desktop ($\ge 1024\text{px}$)**: Two-column grid with text strictly bounded to $\le 42\text{vw}$ on the left and model safely anchored on the right. Guaranteed $> 200\text{px}$ clearance.
-  - **Mobile ($< 1024\text{px}$)**: Dedicated top viewport slot (`order: -1; height: clamp(230px, 36svh, 320px)`) placing the model above the text with zero collision.
-- **Glassmorphism & Typography**:
-  - Editorial headings in *Cormorant Garamond* paired with high-legibility sans-serif *Jost*.
-  - Backdrop-filtered blur pills, subtle borders, and accessible focus states.
+`python src/build/build.py` (or `npm run build`):
+
+1. Renders the Projects section (`index/work.html`) and one page per project (`projects/<name>.html`) from `src/build/projects_data.py`. Each project page inlines its own styles and scripts; only Three.js comes from the CDN.
+2. Writes `sitemap.xml` from the same data.
+3. Inlines the style sheets, the section partials and the scripts into `index.html`, and writes the canonical link, Open Graph and Twitter tags into every page's head.
+
+The build stops with a message on a duplicate project id, an unknown 3D model or a literal `</script>` in an inlined script. It deletes only `projects/*.html` files that it generated itself (they carry a marker comment).
 
 ---
 
-## Deployment Guide
+## Change things
 
-### Vercel
-1. Install Vercel CLI: `npm i -g vercel`
-2. Run `vercel` inside `portfolio/`
-3. Set output directory to `./` (root contains `index.html`).
+| To change | Edit |
+| --- | --- |
+| Text of Hero, About, Skills, Education, Contact | `index/<section>.html` |
+| A project (slide text, page text, diagram, repository link) | `src/build/projects_data.py` |
+| Look and layout | `src/css/style.css`, `src/css/projects.css`, `src/css/project-page.css` |
+| The scene and the page logic | `src/js/app.js`, `src/js/projects.js`, `src/js/project-page.js` |
+| The site address (canonical link, Open Graph, sitemap) | `SITE_URL` in `src/build/project_render.py`, and the `Sitemap:` line in `robots.txt` |
+| The link-preview image | replace `og-image.png` (keep 1200 x 630) |
 
-### Netlify
-1. Drag and drop the `portfolio/` folder onto [Netlify Drop](https://app.netlify.com/drop).
-2. Or connect via Git and set Publish directory to `portfolio`.
+Always rebuild afterwards. The projects are explained in [docs/PROJECT_SLIDES.md](docs/PROJECT_SLIDES.md) and the 3D models in [docs/3D_MODELS.md](docs/3D_MODELS.md).
 
-### GitHub Pages
-1. Push the contents of `portfolio/` to the `gh-pages` branch (or `main` branch under `/docs` or root).
-2. Enable GitHub Pages in Repository Settings -> Pages -> Source: Deploy from branch.
+---
+
+## Deploy
+
+**GitHub Pages (current setup).** The workflow in `.github/workflows/deploy.yml` uploads the repository root as it is and does not run the build, so commit the generated files together with the sources: `index.html`, `projects/`, `index/work.html` and `sitemap.xml`. In the repository settings, Pages must use "GitHub Actions" as its source.
+
+**Any other static host.** Publish the folder root. `_headers` is read by Netlify and Cloudflare Pages.
+
+---
+
+## Browser support and accessibility
+
+- The geometry is unpacked in the browser with `DecompressionStream`, and the scenes need WebGL, so a current Chrome, Edge, Firefox or Safari is expected. The site was tested in headless Chromium only; other browsers and real devices are untested.
+- `prefers-reduced-motion` is honoured: the scenes stay still and the carousel changes slides without animation.
+- The carousel works with the keyboard (arrow keys, Tab to the buttons) and by swiping; the 3D panels are decorative (`aria-hidden`) and everything they show is also in the text.
+- Layout switches at 1024 px: two columns on wide screens, the model above the text on smaller ones.
 
 ---
 
 ## Author
 
-**Udhaya Adhithya Varman**
-- **Role**: AI Engineer / CSE (AI) Graduate
-- **Email**: [udhayaadhithyavarman@gmail.com](mailto:udhayaadhithyavarman@gmail.com)
-- **Phone**: +91 9483215500
-- **Resume**: [assets/docs/Udhaya_Adhithya_Varman_Resume.pdf](assets/docs/Udhaya_Adhithya_Varman_Resume.pdf)
+**Udhaya Adhithya Varman** — AI Engineer / CSE (AI) graduate
+
+- Email: [udhayaadhithyavarman@gmail.com](mailto:udhayaadhithyavarman@gmail.com)
+- Phone: +91 9483215500
+- GitHub: https://github.com/AdhithyaVar
+- Resume: [Udhaya_Adhithya_Varman_Resume.pdf](Udhaya_Adhithya_Varman_Resume.pdf)
+
+Licence: MIT (see `LICENSE`); third-party notices are in `LICENSES.txt`.

@@ -8,10 +8,22 @@
 <title>Udhaya Adhithya Varman | AI Engineer</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="alternate icon" href="favicon.ico">
-<link rel="canonical" href="https://adhithyavar.github.io/portfolio/">
+<link rel="canonical" href="https://adhithyavar.github.io/Portfolio/">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Udhaya Adhithya Varman">
+<meta property="og:title" content="Udhaya Adhithya Varman | AI Engineer">
+<meta property="og:description" content="Portfolio of Udhaya Adhithya Varman — AI Engineer specializing in end-to-end GenAI systems, hybrid RAG, multi-agent pipelines, and real-time edge computer vision.">
+<meta property="og:url" content="https://adhithyavar.github.io/Portfolio/">
+<meta property="og:image" content="https://adhithyavar.github.io/Portfolio/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Udhaya Adhithya Varman, AI Engineer / Generative AI. End-to-end GenAI systems: hybrid RAG, multi-agent pipelines and edge computer vision.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
 <style>
 :root {
   --bg: #000000;
@@ -447,6 +459,40 @@ p {
 }
 
 /* Contact Section */
+.contact-card {
+  padding: 2.2rem 2.4rem;
+  background: rgba(8, 8, 8, 0.85);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 0.8rem;
+  max-width: 44rem;
+}
+.contact-card h2 {
+  font: 600 clamp(1.8rem, 2.8vw, 2.6rem)/1.15 var(--serif);
+  margin: 0 0 0.85rem;
+  color: var(--fg);
+}
+.contact-card p {
+  color: var(--soft);
+  font-size: 1.02rem;
+  line-height: 1.62;
+  margin: 0 0 1.25rem;
+}
+.contact-card .mail {
+  margin: 0.2rem 0 0.6rem;
+}
+.contact-card .contact-phone {
+  margin: 0 0 1.6rem;
+}
+.contact-card .links {
+  margin-top: 0.2rem;
+}
 .mail {
   display: inline-block;
   font: 500 clamp(1.15rem, 2.5vw, 2.35rem)/1.2 var(--serif);
@@ -674,6 +720,303 @@ body.cinema-ready .scene-animated {
     will-change: auto !important;
   }
 }
+/* Projects section: the slide carousel. The Details button is a link to the project's own page, styled by
+   project-page.css. Loaded after style.css and only adds rules; the old .work / .card rules stay in style.css,
+   unused. html.js is set by a one-line script in <head>, so the slides never flash as a stacked list. */
+
+/* ---------------------------------------------------------------- layout */
+#work {
+  padding-bottom: 3rem;
+}
+.work-intro {
+  width: 100%;
+  max-width: 46rem;
+  margin-bottom: 1.5rem;
+}
+.work-intro .eyebrow {
+  margin-bottom: 0.7rem;
+}
+.work-intro h2 {
+  margin-bottom: 0.7rem;
+}
+.work-intro p:last-child {
+  margin-bottom: 0;
+}
+.work-grid {
+  align-items: start;
+}
+.work-content {
+  width: 100%;
+}
+/* The 3D model beside the slides is the main page's own neural-network model (app.js draws it into this slot,
+   the same one the Skills section uses). The project models live on the project pages. */
+.project-model-slot {
+  min-height: clamp(360px, 60svh, 600px);
+  align-self: center;
+}
+
+/* ---------------------------------------------------------------- carousel */
+.project-carousel {
+  position: relative;
+  width: 100%;
+  will-change: opacity, transform, filter;
+}
+.pc-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.8rem;
+}
+html:not(.js) .pc-controls,
+html:not(.js) .pc-status {
+  display: none;
+}
+.pc-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  color: var(--fg);
+  cursor: pointer;
+  transition: transform 0.25s, border-color 0.25s, background-color 0.25s;
+}
+.pc-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pc-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.5);
+  background-color: rgba(255, 255, 255, 0.12);
+}
+.pc-count {
+  min-width: 5.2rem;
+  text-align: center;
+  font: 400 0.8rem/1 var(--sans);
+  letter-spacing: 0.22em;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.pc-dots {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.pc-dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.pc-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(236, 232, 225, 0.3);
+  transition: transform 0.25s, background-color 0.25s;
+}
+.pc-dot:hover::before {
+  background: rgba(236, 232, 225, 0.7);
+}
+.pc-dot[aria-current="true"]::before {
+  background: var(--fg);
+  transform: scale(1.4);
+}
+.pc-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Slides share one grid cell, so the tallest sets the height and nothing jumps when you switch. */
+.pc-viewport {
+  display: grid;
+  touch-action: pan-y;
+}
+.project-slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 1.5rem 1.7rem 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(8, 8, 8, 0.86);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 32px rgba(0, 0, 0, 0.65);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(14px);
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s linear 0.35s;
+}
+.project-slide.is-active {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s;
+  z-index: 1;
+}
+/* Without JavaScript the slides become a plain list. */
+html:not(.js) .pc-viewport {
+  display: block;
+}
+html:not(.js) .project-slide {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  margin-bottom: 1rem;
+}
+.ps-eyebrow {
+  margin: 0 0 0.6rem;
+  max-width: none;
+  font: 400 0.72rem/1.4 var(--sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.project-slide h3 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  overflow-wrap: break-word;
+}
+.project-slide .ps-tag {
+  margin: 0 0 0.85rem;
+  max-width: none;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--fg);
+}
+.ps-points {
+  margin: 0 0 1rem;
+  padding-left: 1.1rem;
+  color: var(--soft);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+.ps-points li {
+  margin: 0 0 0.35rem;
+}
+.project-slide .tags {
+  margin: auto 0 1rem;
+  padding-top: 0.2rem;
+}
+.ps-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.ps-actions .btn.sm {
+  min-height: 42px;
+  padding: 0.55rem 1.2rem;
+  font-size: 0.88rem;
+}
+.ps-actions .btn span[aria-hidden="true"] {
+  margin-left: 0.45em;
+}
+.project-slide .ps-note {
+  flex-basis: 100%;
+  margin: 0.15rem 0 0;
+  max-width: none;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--mute);
+}
+
+/* ---------------------------------------------------------------- small screens */
+@media (max-width: 1023px) {
+  .work-intro {
+    max-width: none;
+  }
+  /* Same arrangement as every other section on small screens: the model band first, then the text. On these
+     screens app.js pins the model near the top of the viewport, so the band has to sit above the heading, not
+     below it. The grid's own box is dropped, which makes the band, the intro and the slides children of the
+     section (a flex column) that can be put in that order. */
+  .work-grid {
+    display: contents;
+  }
+  .project-model-slot {
+    order: -1;
+    height: clamp(240px, 38svh, 340px);
+    min-height: 240px;
+    margin: 0 0 0.6rem;
+    align-self: stretch;
+  }
+}
+@media (max-width: 767px) {
+  #work {
+    padding-bottom: 2.4rem;
+  }
+  .project-slide {
+    padding: 1.25rem 1.2rem 1.3rem;
+  }
+  .pc-dots {
+    flex: 1 1 100%;
+    margin-left: -0.35rem;
+  }
+  .ps-points {
+    font-size: 0.92rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-slide,
+  .project-slide.is-active {
+    transform: none !important;
+    transition: none !important;
+  }
+  .pc-btn:hover {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- leaving for a project page */
+/* Details is a link to the project's page. Browsers with cross-document view transitions cross-fade between the
+   two pages (the matching rules are in project-page.css); elsewhere projects.js fades this page out first. The
+   same rule also softens the way back from a project page. */
+@keyframes pc-vt-out {
+  to { opacity: 0; transform: scale(0.985); filter: blur(6px); }
+}
+@keyframes pc-vt-in {
+  from { opacity: 0; transform: scale(1.02); filter: blur(10px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root) {
+    animation: pc-vt-out 0.4s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  ::view-transition-new(root) {
+    animation: pc-vt-in 0.8s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  html.pc-leaving body {
+    opacity: 0;
+    transition: opacity 0.3s ease-in;
+  }
+}
 </style>
 </head>
 <body>
@@ -734,40 +1077,61 @@ body.cinema-ready .scene-animated {
       <div class="model-slot" data-slot="1" aria-hidden="true"></div>
     </div>
   </section>
+<!-- GENERATED by src/build/project_render.py from src/build/projects_data.py. Edit the data file, not this file. -->
 <section id="work">
-    <div class="work-header-wrap">
-      <div class="work-intro">
-        <p class="eyebrow">03 / SELECTED WORK</p>
-        <h2>Projects</h2>
-        <p>Featured AI systems spanning hybrid dense-sparse retrieval, multi-agent collaborative workflows, and edge neural architectures.</p>
-      </div>
-      <div class="model-slot work-model-slot" data-slot="2" aria-hidden="true"></div>
+    <div class="work-intro">
+      <p class="eyebrow">03 / SELECTED WORK</p>
+      <h2>Projects</h2>
+      <p>Three AI systems spanning hybrid dense-sparse retrieval, multi-agent collaborative workflows and edge neural architectures. Browse the slides, open Details for the architecture, or check the code on GitHub.</p>
     </div>
-    <div class="work">
-      <article class="card">
-        <h3>Domain-Specific AI Research Assistant with Knowledge Graph</h3>
-        <p>A research assistant that ingests academic PDFs and answers questions using hybrid RAG. Combines ChromaDB dense retrieval with BM25 sparse retrieval through Reciprocal Rank Fusion, checks generated claims using an NLI cross-encoder, and builds an interactive multi-paper knowledge graph across models, datasets, and metrics.</p>
-        <ul class="tags">
-          <li>Ollama</li><li>Hybrid RAG</li><li>ChromaDB</li><li>BM25</li><li>Streamlit</li>
-        </ul>
-        <a class="btn sm glass" href="https://github.com/AdhithyaVar/Domain-Specific-AI-Research-Assistant-with-Knowledge-Graph" target="_blank" rel="noopener noreferrer" aria-label="View project 1 source code on GitHub">View Project on GitHub</a>
-      </article>
-      <article class="card">
-        <h3>Multi-Agent AI Research Assistant</h3>
-        <p>Five specialized agents—Manager, Searcher, Summarizer, Critic, and Writer—automate academic research using Semantic Scholar. The pipeline ranks papers by relevance, citation impact, and recency, then generates structured literature reviews with gap analysis and citation validation.</p>
-        <ul class="tags">
-          <li>LLaMA 3.3-70B</li><li>Groq</li><li>ChromaDB</li><li>Semantic Scholar</li><li>FastAPI</li><li>Streamlit</li>
-        </ul>
-        <a class="btn sm glass" href="https://github.com/AdhithyaVar/Multi-Agent-AI-Research-Assistant" target="_blank" rel="noopener noreferrer" aria-label="View project 2 source code on GitHub">View Project on GitHub</a>
-      </article>
-      <article class="card">
-        <h3>SignBridge — Real-Time ISL Translator with Edge Deployment</h3>
-        <p>Indian Sign Language recognition system for all 26 ISL alphabet signs. Uses a sliding 30-frame CNN–LSTM model with multi-head attention and MediaPipe hand landmarks. Reports 99.74% validation accuracy, 22-minute CPU training, and 353 FPS with ONNX FP32 deployment.</p>
-        <ul class="tags">
-          <li>MediaPipe</li><li>CNN–LSTM</li><li>ONNX</li><li>OpenCV</li><li>pyttsx3</li>
-        </ul>
-        <a class="btn sm glass" href="https://github.com/AdhithyaVar/SignBridge-Real-Time-ISL-Translator-with-Edge-Deployment" target="_blank" rel="noopener noreferrer" aria-label="View project 3 source code on GitHub">View Project on GitHub</a>
-      </article>
+    <div class="section-grid work-grid">
+      <div class="section-content work-content">
+        <div class="project-carousel" id="project-carousel" role="region" aria-roledescription="carousel" aria-label="Selected projects">
+          <div class="pc-controls">
+            <button type="button" class="pc-btn glass" data-pc="prev" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <span class="pc-count" aria-hidden="true">01 / 03</span>
+            <button type="button" class="pc-btn glass" data-pc="next" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+            <div class="pc-dots" role="group" aria-label="Choose a project"></div>
+          </div>
+          <div class="pc-status" role="status" aria-live="polite"></div>
+          <div class="pc-viewport">
+        <div class="project-slide is-active" id="project-kg" data-model="kg" role="group" aria-roledescription="slide" aria-label="1 of 3">
+          <p class="ps-eyebrow">Hybrid RAG · Runs locally</p>
+          <h3>Domain-Specific AI Research Assistant with Knowledge Graph</h3>
+          <p class="ps-tag">Ask questions across academic PDFs, then see which claims the papers actually support.</p>
+          <ul class="ps-points"><li>Dense search (ChromaDB) and sparse search (BM25), merged with Reciprocal Rank Fusion.</li><li>Each generated claim is checked by an NLI model and marked grounded, inferred or hallucinated.</li><li>Builds an interactive cross-paper knowledge graph; the whole stack runs locally through Ollama.</li></ul>
+          <ul class="tags"><li>Ollama</li><li>Hybrid RAG</li><li>ChromaDB</li><li>BM25</li><li>NLI</li><li>Streamlit</li></ul>
+          <div class="ps-actions">
+            <a class="btn sm glass ps-details" href="projects/research-assistant-knowledge-graph.html" aria-label="Details: Domain-Specific AI Research Assistant with Knowledge Graph. Opens the project page.">Details</a>
+            <a class="btn sm glass" href="https://github.com/AdhithyaVar/Domain-Specific-AI-Research-Assistant-with-Knowledge-Graph" target="_blank" rel="noopener noreferrer" aria-label="Check the project: Domain-Specific AI Research Assistant with Knowledge Graph. Opens the GitHub repository in a new tab.">Check the project <span aria-hidden="true">&#8599;</span></a>
+          </div>
+        </div>
+        <div class="project-slide" id="project-agents" data-model="agents" role="group" aria-roledescription="slide" aria-label="2 of 3">
+          <p class="ps-eyebrow">Multi-agent · Literature review</p>
+          <h3>Multi-Agent AI Research Assistant</h3>
+          <p class="ps-tag">Five specialised agents turn a topic into a structured literature review with checked citations.</p>
+          <ul class="ps-points"><li>Manager plans three search queries; Searcher pulls papers from Semantic Scholar and ranks them by similarity, citation impact and recency.</li><li>Summarizer, Critic and Writer extract findings, flag contradictions and gaps, then write the review and validate its citations.</li><li>LLaMA 3.3-70B and 3.1-8B on Groq, ChromaDB memory, FastAPI service and Streamlit UI.</li></ul>
+          <ul class="tags"><li>LLaMA 3.3-70B</li><li>Groq</li><li>ChromaDB</li><li>Semantic Scholar</li><li>FastAPI</li><li>Streamlit</li></ul>
+          <div class="ps-actions">
+            <a class="btn sm glass ps-details" href="projects/multi-agent-research-assistant.html" aria-label="Details: Multi-Agent AI Research Assistant. Opens the project page.">Details</a>
+            <a class="btn sm glass" href="https://github.com/AdhithyaVar/Multi-Agent-AI-Research-Assistant" target="_blank" rel="noopener noreferrer" aria-label="Check the project: Multi-Agent AI Research Assistant. Opens the GitHub repository in a new tab.">Check the project <span aria-hidden="true">&#8599;</span></a>
+          </div>
+        </div>
+        <div class="project-slide" id="project-hand" data-model="hand" role="group" aria-roledescription="slide" aria-label="3 of 3">
+          <p class="ps-eyebrow">Computer vision · Edge inference</p>
+          <h3>SignBridge — Real-Time ISL Translator with Edge Deployment</h3>
+          <p class="ps-tag">Indian Sign Language alphabet recognition from a webcam, built to run on a CPU.</p>
+          <ul class="ps-points"><li>MediaPipe hand landmarks feed a 30-frame window into a Conv1d, BiLSTM and attention classifier (4.06M parameters, 26 letters).</li><li>Exported to ONNX (FP32 and INT8); a post-processor smooths, gates and debounces predictions before the text is spoken.</li><li>Reports 99.74% validation accuracy (389 of 390); the test set comes from the same signer who recorded the training data.</li></ul>
+          <ul class="tags"><li>MediaPipe</li><li>CNN–LSTM</li><li>ONNX</li><li>OpenCV</li><li>pyttsx3</li></ul>
+          <div class="ps-actions">
+            <a class="btn sm glass ps-details" href="projects/signbridge-isl-translator.html" aria-label="Details: SignBridge — Real-Time ISL Translator with Edge Deployment. Opens the project page.">Details</a>
+            <a class="btn sm glass" href="https://github.com/AdhithyaVar/SignBridge-Real-Time-ISL-Translator-with-Edge-Deployment" target="_blank" rel="noopener noreferrer" aria-label="Check the project: SignBridge — Real-Time ISL Translator with Edge Deployment. Opens the GitHub repository in a new tab.">Check the project <span aria-hidden="true">&#8599;</span></a>
+          </div>
+        </div>
+          </div>
+        </div>
+      </div>
+      <div class="model-slot project-model-slot" data-slot="2" aria-hidden="true"></div>
     </div>
   </section>
 <section id="skills">
@@ -823,17 +1187,19 @@ body.cinema-ready .scene-animated {
     <div class="section-grid contact-grid">
       <div class="section-content">
         <p class="eyebrow">06 / CONTACT</p>
-        <h2>Let's build something</h2>
-        <p>Interested in collaborating or discussing an AI engineering opportunity? Reach out by email or connect with me online.</p>
-        <a class="mail" href="mailto:udhayaadhithyavarman@gmail.com">udhayaadhithyavarman@gmail.com</a>
-        <p class="contact-phone"><a href="tel:+919483215500">+91 9483215500</a> <span aria-hidden="true">·</span> India</p>
-        <div class="links">
-          <a class="btn sm glass" href="https://github.com/AdhithyaVar" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a class="btn sm glass" href="https://www.linkedin.com/in/udhayaadhithyavarman" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a class="btn sm glass" href="Udhaya_Adhithya_Varman_Resume.pdf" download="Udhaya_Adhithya_Varman_Resume.pdf" title="Download resume PDF">Resume (PDF)</a>
+        <div class="contact-card card">
+          <h2>Let's build something</h2>
+          <p>Interested in collaborating or discussing an AI engineering opportunity? Reach out by email or connect with me online.</p>
+          <a class="mail" href="mailto:udhayaadhithyavarman@gmail.com">udhayaadhithyavarman@gmail.com</a>
+          <p class="contact-phone"><a href="tel:+919483215500">+91 9483215500</a> <span aria-hidden="true">·</span> India</p>
+          <div class="links">
+            <a class="btn sm glass" href="https://github.com/AdhithyaVar" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a class="btn sm glass" href="https://www.linkedin.com/in/udhayaadhithyavarman" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a class="btn sm glass" href="Udhaya_Adhithya_Varman_Resume.pdf" download="Udhaya_Adhithya_Varman_Resume.pdf" title="Download resume PDF">Resume (PDF)</a>
+          </div>
         </div>
       </div>
-      <div class="model-slot" data-slot="4" aria-hidden="true"></div>
+      <div class="model-slot contact-model-slot" data-slot="4" aria-hidden="true"></div>
     </div>
   </section>
 </main>
@@ -878,6 +1244,158 @@ window.__modelAssetsReady = (async () => {
 })();
 </script>
 <script>
+/* Project slides: the carousel. No dependencies.
+ *
+ * One slide visible at a time (the others are inert), previous/next buttons, numbered dots, Arrow/Home/End
+ * keys, swipe on touch screens, and a status line for screen readers. Each change fires `projectchange` on
+ * document with { index, id, model } (nothing on the main page listens to it now; the 3D model beside the slides
+ * is the neural-network model that app.js draws, and the project models live on the project pages).
+ * A link such as /#project-hub opens that slide on load.
+ *
+ * The Details button on each slide is a plain link to projects/<name>.html (see project_render.py), so it
+ * needs no script. The project pages link back to /#project-<id>. Browsers with cross-document view
+ * transitions fade between the two pages by themselves (projects.css); in the others the click handler at the
+ * bottom of this file fades the portfolio out first, then follows the link.
+ * The slide on show is also kept in the address (#project-<id>, no extra history entry). That is what lets the
+ * browser's Back button, from a project page opened in the same tab, return to the slide you left.
+ */
+(function () {
+  'use strict';
+
+  const root = document.getElementById('project-carousel');
+  if (!root) return;
+  const slides = Array.from(root.querySelectorAll('.project-slide'));
+  const n = slides.length;
+  if (!n) return;
+
+  const prevBtn = root.querySelector('[data-pc="prev"]');
+  const nextBtn = root.querySelector('[data-pc="next"]');
+  const count = root.querySelector('.pc-count');
+  const dotsBox = root.querySelector('.pc-dots');
+  const status = root.querySelector('.pc-status');
+  const viewport = root.querySelector('.pc-viewport');
+  const two = v => (v < 10 ? '0' : '') + v;
+  const headingOf = s => { const h = s.querySelector('h3'); return h ? h.textContent.trim() : ''; };
+
+  let index = Math.max(0, slides.findIndex(s => s.classList.contains('is-active')));
+
+  // ---- dots -------------------------------------------------------------------------------
+  const dots = slides.map((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pc-dot';
+    b.setAttribute('aria-label', 'Project ' + (i + 1) + ': ' + headingOf(s));
+    b.addEventListener('click', () => show(i));
+    dotsBox.appendChild(b);
+    return b;
+  });
+
+  // ---- keep the slide in the address -----------------------------------------------------------
+  // replaceState: no new history entry, no scrolling, no hashchange event. Skipped silently where the address
+  // cannot be changed.
+  function rememberInUrl(id) {
+    try {
+      if (location.hash !== '#' + id) history.replaceState(history.state, '', '#' + id);
+    } catch (e) { /* ignore */ }
+  }
+
+  // ---- show a slide -----------------------------------------------------------------------
+  const FOCUSABLE = 'a[href], button';
+  function show(i, announce) {
+    const next = (i + n) % n;
+    const changed = next !== index || !root.__shown;
+    // If focus sits on a control of the slide that is about to be hidden (it becomes inert), carry it to the
+    // same control of the new slide, so keyboard users keep their place and the arrow keys keep working.
+    const old = slides[index], ae = document.activeElement;
+    const carry = changed && root.__shown && old && ae && old !== slides[next] && old.contains(ae)
+      ? Array.from(old.querySelectorAll(FOCUSABLE)).indexOf(ae) : null;
+    const wasShown = !!root.__shown;
+    index = next;
+    root.__shown = true;
+    slides.forEach((s, k) => {
+      const on = k === index;
+      s.classList.toggle('is-active', on);
+      if ('inert' in s) s.inert = !on;
+      if (on) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+    });
+    dots.forEach((d, k) => { if (k === index) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    if (carry !== null) {
+      const items = slides[index].querySelectorAll(FOCUSABLE);
+      const target = items[carry] || items[0];
+      if (target) target.focus({ preventScroll: true });
+    }
+    count.textContent = two(index + 1) + ' / ' + two(n);
+    if (announce !== false) status.textContent = 'Project ' + (index + 1) + ' of ' + n + ': ' + headingOf(slides[index]);
+    if (changed) {
+      if (wasShown) rememberInUrl(slides[index].id);
+      document.dispatchEvent(new CustomEvent('projectchange', {
+        detail: { index: index, id: slides[index].id.replace(/^project-/, ''), model: slides[index].getAttribute('data-model') }
+      }));
+    }
+  }
+
+  prevBtn.addEventListener('click', () => show(index - 1));
+  nextBtn.addEventListener('click', () => show(index + 1));
+
+  // ---- keyboard: arrows, Home and End work while focus is anywhere inside the carousel -------
+  root.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    let to = null;
+    if (e.key === 'ArrowRight') to = index + 1;
+    else if (e.key === 'ArrowLeft') to = index - 1;
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = n - 1;
+    if (to === null) return;
+    e.preventDefault();
+    show(to);
+  });
+
+  // ---- swipe (touch and pen only, so mouse text selection is untouched) ----------------------
+  let startX = 0, startY = 0, tracking = false;
+  viewport.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    tracking = true; startX = e.clientX; startY = e.clientY;
+  });
+  const endSwipe = e => {
+    if (!tracking) return;
+    tracking = false;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) show(dx < 0 ? index + 1 : index - 1);
+  };
+  viewport.addEventListener('pointerup', endSwipe);
+  viewport.addEventListener('pointercancel', () => { tracking = false; });
+
+  // ---- deep link: #project-hub shows that slide first ----------------------------------------
+  const fromHash = () => {
+    const id = (location.hash || '').replace(/^#/, '');
+    const k = slides.findIndex(s => s.id === id);
+    return k;
+  };
+  const start = fromHash();
+  if (start >= 0) index = start;
+  show(index, false);
+  window.addEventListener('hashchange', () => { const k = fromHash(); if (k >= 0) show(k); });
+
+  // ---- Details: fade out, then follow the link (only where view transitions are missing) ---------
+  if (!('CSSViewTransitionRule' in window)) {
+    const html = document.documentElement;
+    const reduce = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || reduce()) return;
+      const a = e.target && e.target.closest ? e.target.closest('a.ps-details') : null;
+      if (!a || a.target) return;
+      e.preventDefault();
+      html.classList.add('pc-leaving');
+      setTimeout(() => { window.location.href = a.href; }, 300);
+    });
+    // Back through the browser's history can restore this page as it was left, faded out.
+    window.addEventListener('pageshow', e => { if (e.persisted) html.classList.remove('pc-leaving'); });
+  }
+
+  window.ProjectSlides = { show: show, current: () => index, count: n };
+})();
+</script>
+<script>
 (async () => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, k = still ? 0 : 1;
 
@@ -918,7 +1436,9 @@ window.__modelAssetsReady = (async () => {
 
   // Reversible Scroll-Driven Content Reveal
   const sceneSections = ['top', 'about', 'work', 'skills', 'education', 'contact'].map(id => document.getElementById(id));
-  const sceneItems = sceneSections.map(section => Array.from(section.querySelectorAll('h1, h2, p, .eyebrow, .hero-actions, .card, .skills, .background-block, .mail, .contact-phone, .links'))
+  // The project carousel reveals as one block; the text inside its slides is left alone.
+  const sceneItems = sceneSections.map(section => Array.from(section.querySelectorAll('h1, h2, p, .eyebrow, .hero-actions, .card, .skills, .background-block, .mail, .contact-phone, .links, .project-carousel'))
+    .filter(el => el.classList.contains('project-carousel') || !el.closest('.project-carousel'))
     .map((el, index) => {
       el.classList.add('scene-animated');
       return { el, index };
@@ -926,7 +1446,7 @@ window.__modelAssetsReady = (async () => {
 
   const cinemaClamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const cinemaEase = v => { v = cinemaClamp(v); return v * v * (3 - 2 * v); };
-  let cinemaY = scrollY, cinemaMotion = 0, cinemaDrift = 0;
+  let cinemaY = scrollY;
 
   const updateSceneText = (dt = 0.016) => {
     if (still) return;
@@ -950,19 +1470,6 @@ window.__modelAssetsReady = (async () => {
         el.style.setProperty('--scene-scale', '1');
       });
     });
-
-    let wave = 0, drift = 0;
-    for (let i = 1; i < sceneSections.length; i++) {
-      const b = bounds[i] || { top: getPageTop(sceneSections[i]) };
-      const start = b.top - height * 0.82;
-      const end = b.top - height * 0.05;
-      const u = cinemaEase((cinemaY - start) / Math.max(1, end - start));
-      const pulse = Math.sin(u * Math.PI);
-      wave = Math.max(wave, pulse);
-      drift += pulse * (i % 2 ? 0.4 : -0.35);
-    }
-    cinemaMotion = wave;
-    cinemaDrift = drift;
   };
 
   if (!still) {
@@ -1717,7 +2224,7 @@ void main() {
   // Main Render Loop (Unified text & 3D WebGL render pipeline)
   (function loop() {
     requestAnimationFrame(loop);
-    if (!isPageVisible) return;
+    if (!isPageVisible || window.__sceneHold) return;
 
     const dt = Math.min(clk.getDelta(), 0.05) * k;
     const t = clk.elapsedTime * k;

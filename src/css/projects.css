@@ -1,0 +1,297 @@
+/* Projects section: the slide carousel. The Details button is a link to the project's own page, styled by
+   project-page.css. Loaded after style.css and only adds rules; the old .work / .card rules stay in style.css,
+   unused. html.js is set by a one-line script in <head>, so the slides never flash as a stacked list. */
+
+/* ---------------------------------------------------------------- layout */
+#work {
+  padding-bottom: 3rem;
+}
+.work-intro {
+  width: 100%;
+  max-width: 46rem;
+  margin-bottom: 1.5rem;
+}
+.work-intro .eyebrow {
+  margin-bottom: 0.7rem;
+}
+.work-intro h2 {
+  margin-bottom: 0.7rem;
+}
+.work-intro p:last-child {
+  margin-bottom: 0;
+}
+.work-grid {
+  align-items: start;
+}
+.work-content {
+  width: 100%;
+}
+/* The 3D model beside the slides is the main page's own neural-network model (app.js draws it into this slot,
+   the same one the Skills section uses). The project models live on the project pages. */
+.project-model-slot {
+  min-height: clamp(360px, 60svh, 600px);
+  align-self: center;
+}
+
+/* ---------------------------------------------------------------- carousel */
+.project-carousel {
+  position: relative;
+  width: 100%;
+  will-change: opacity, transform, filter;
+}
+.pc-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.8rem;
+}
+html:not(.js) .pc-controls,
+html:not(.js) .pc-status {
+  display: none;
+}
+.pc-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  color: var(--fg);
+  cursor: pointer;
+  transition: transform 0.25s, border-color 0.25s, background-color 0.25s;
+}
+.pc-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pc-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.5);
+  background-color: rgba(255, 255, 255, 0.12);
+}
+.pc-count {
+  min-width: 5.2rem;
+  text-align: center;
+  font: 400 0.8rem/1 var(--sans);
+  letter-spacing: 0.22em;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.pc-dots {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.pc-dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.pc-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(236, 232, 225, 0.3);
+  transition: transform 0.25s, background-color 0.25s;
+}
+.pc-dot:hover::before {
+  background: rgba(236, 232, 225, 0.7);
+}
+.pc-dot[aria-current="true"]::before {
+  background: var(--fg);
+  transform: scale(1.4);
+}
+.pc-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Slides share one grid cell, so the tallest sets the height and nothing jumps when you switch. */
+.pc-viewport {
+  display: grid;
+  touch-action: pan-y;
+}
+.project-slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 1.5rem 1.7rem 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(8, 8, 8, 0.86);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 32px rgba(0, 0, 0, 0.65);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(14px);
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s linear 0.35s;
+}
+.project-slide.is-active {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s;
+  z-index: 1;
+}
+/* Without JavaScript the slides become a plain list. */
+html:not(.js) .pc-viewport {
+  display: block;
+}
+html:not(.js) .project-slide {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  margin-bottom: 1rem;
+}
+.ps-eyebrow {
+  margin: 0 0 0.6rem;
+  max-width: none;
+  font: 400 0.72rem/1.4 var(--sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.project-slide h3 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  overflow-wrap: break-word;
+}
+.project-slide .ps-tag {
+  margin: 0 0 0.85rem;
+  max-width: none;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--fg);
+}
+.ps-points {
+  margin: 0 0 1rem;
+  padding-left: 1.1rem;
+  color: var(--soft);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+.ps-points li {
+  margin: 0 0 0.35rem;
+}
+.project-slide .tags {
+  margin: auto 0 1rem;
+  padding-top: 0.2rem;
+}
+.ps-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.ps-actions .btn.sm {
+  min-height: 42px;
+  padding: 0.55rem 1.2rem;
+  font-size: 0.88rem;
+}
+.ps-actions .btn span[aria-hidden="true"] {
+  margin-left: 0.45em;
+}
+.project-slide .ps-note {
+  flex-basis: 100%;
+  margin: 0.15rem 0 0;
+  max-width: none;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--mute);
+}
+
+/* ---------------------------------------------------------------- small screens */
+@media (max-width: 1023px) {
+  .work-intro {
+    max-width: none;
+  }
+  /* Same arrangement as every other section on small screens: the model band first, then the text. On these
+     screens app.js pins the model near the top of the viewport, so the band has to sit above the heading, not
+     below it. The grid's own box is dropped, which makes the band, the intro and the slides children of the
+     section (a flex column) that can be put in that order. */
+  .work-grid {
+    display: contents;
+  }
+  .project-model-slot {
+    order: -1;
+    height: clamp(240px, 38svh, 340px);
+    min-height: 240px;
+    margin: 0 0 0.6rem;
+    align-self: stretch;
+  }
+}
+@media (max-width: 767px) {
+  #work {
+    padding-bottom: 2.4rem;
+  }
+  .project-slide {
+    padding: 1.25rem 1.2rem 1.3rem;
+  }
+  .pc-dots {
+    flex: 1 1 100%;
+    margin-left: -0.35rem;
+  }
+  .ps-points {
+    font-size: 0.92rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-slide,
+  .project-slide.is-active {
+    transform: none !important;
+    transition: none !important;
+  }
+  .pc-btn:hover {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- leaving for a project page */
+/* Details is a link to the project's page. Browsers with cross-document view transitions cross-fade between the
+   two pages (the matching rules are in project-page.css); elsewhere projects.js fades this page out first. The
+   same rule also softens the way back from a project page. */
+@keyframes pc-vt-out {
+  to { opacity: 0; transform: scale(0.985); filter: blur(6px); }
+}
+@keyframes pc-vt-in {
+  from { opacity: 0; transform: scale(1.02); filter: blur(10px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root) {
+    animation: pc-vt-out 0.4s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  ::view-transition-new(root) {
+    animation: pc-vt-in 0.8s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  html.pc-leaving body {
+    opacity: 0;
+    transition: opacity 0.3s ease-in;
+  }
+}

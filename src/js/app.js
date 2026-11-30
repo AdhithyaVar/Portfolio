@@ -38,7 +38,9 @@
 
   // Reversible Scroll-Driven Content Reveal
   const sceneSections = ['top', 'about', 'work', 'skills', 'education', 'contact'].map(id => document.getElementById(id));
-  const sceneItems = sceneSections.map(section => Array.from(section.querySelectorAll('h1, h2, p, .eyebrow, .hero-actions, .card, .skills, .background-block, .mail, .contact-phone, .links'))
+  // The project carousel reveals as one block; the text inside its slides is left alone.
+  const sceneItems = sceneSections.map(section => Array.from(section.querySelectorAll('h1, h2, p, .eyebrow, .hero-actions, .card, .skills, .background-block, .mail, .contact-phone, .links, .project-carousel'))
+    .filter(el => el.classList.contains('project-carousel') || !el.closest('.project-carousel'))
     .map((el, index) => {
       el.classList.add('scene-animated');
       return { el, index };
@@ -46,7 +48,7 @@
 
   const cinemaClamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const cinemaEase = v => { v = cinemaClamp(v); return v * v * (3 - 2 * v); };
-  let cinemaY = scrollY, cinemaMotion = 0, cinemaDrift = 0;
+  let cinemaY = scrollY;
 
   const updateSceneText = (dt = 0.016) => {
     if (still) return;
@@ -70,19 +72,6 @@
         el.style.setProperty('--scene-scale', '1');
       });
     });
-
-    let wave = 0, drift = 0;
-    for (let i = 1; i < sceneSections.length; i++) {
-      const b = bounds[i] || { top: getPageTop(sceneSections[i]) };
-      const start = b.top - height * 0.82;
-      const end = b.top - height * 0.05;
-      const u = cinemaEase((cinemaY - start) / Math.max(1, end - start));
-      const pulse = Math.sin(u * Math.PI);
-      wave = Math.max(wave, pulse);
-      drift += pulse * (i % 2 ? 0.4 : -0.35);
-    }
-    cinemaMotion = wave;
-    cinemaDrift = drift;
   };
 
   if (!still) {
@@ -837,7 +826,7 @@ void main() {
   // Main Render Loop (Unified text & 3D WebGL render pipeline)
   (function loop() {
     requestAnimationFrame(loop);
-    if (!isPageVisible) return;
+    if (!isPageVisible || window.__sceneHold) return;
 
     const dt = Math.min(clk.getDelta(), 0.05) * k;
     const t = clk.elapsedTime * k;

@@ -1,26 +1,7 @@
-# OS Files
+node_modules/
+dist/
+*.log
 .DS_Store
 Thumbs.db
-desktop.ini
-
-# Node / Package managers
-node_modules/
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
-
-# Python
-__pycache__/
-*.pyc
-
-# Logs & temp files
-*.log
-.tempmediaStorage/
-scratch/
-.cache/
-
-# IDE configurations
-.vscode/
-.idea/
-*.suo
-*.user
+.env
+.env.*

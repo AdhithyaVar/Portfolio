@@ -1,0 +1,413 @@
+/* Cinematic Theme Switcher — vanilla port of cinematic-theme-switcher.tsx
+ * Preserves the neomorphic radial track, deep inner groove, multi-layer glossy overlay,
+ * ambient occlusion, metallic/ceramic thumb, film-grain particle bursts, and spring motion.
+ */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.ts-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.ts-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Pill-shaped track container (exact 104:64 ratio scaled gracefully for header chrome) */
+.ts-btn {
+  --ts-w: 76px;
+  --ts-h: 46px;
+  --ts-pad: 4px;
+  --ts-thumb: 34px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: var(--ts-w);
+  height: var(--ts-h);
+  padding: var(--ts-pad);
+  margin: 0;
+  border-radius: 9999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  appearance: none;
+  border: 2px solid rgba(203, 213, 225, 0.72);
+  background: radial-gradient(ellipse at top left, #ffffff 0%, #f1f5f9 40%, #cbd5e1 100%);
+  box-shadow:
+    inset 4px 4px 9px rgba(148, 163, 184, 0.5),
+    inset -4px -4px 9px rgba(255, 255, 255, 1),
+    inset 6px 6px 12px rgba(100, 116, 139, 0.28),
+    inset -6px -6px 12px rgba(255, 255, 255, 0.9),
+    inset 0 2px 3px rgba(148, 163, 184, 0.38),
+    inset 0 -2px 3px rgba(255, 255, 255, 1),
+    inset 0 0 14px rgba(203, 213, 225, 0.3),
+    0 1px 2px rgba(255, 255, 255, 1),
+    0 2px 4px rgba(0, 0, 0, 0.1),
+    0 6px 14px rgba(0, 0, 0, 0.08),
+    0 12px 24px rgba(0, 0, 0, 0.05);
+  transition: background 0.32s ease, box-shadow 0.32s ease, border-color 0.32s ease, transform 0.14s ease;
+}
+
+/* Comfortable >=44px hit target even on compact mobile widths */
+.ts-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+}
+
+.ts-btn:active {
+  transform: scale(0.97);
+}
+
+.ts-btn:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+
+.ts-btn[aria-checked="true"] {
+  border-color: rgba(51, 65, 85, 0.65);
+  background: radial-gradient(ellipse at top left, #1e293b 0%, #0f172a 40%, #020617 100%);
+  box-shadow:
+    inset 4px 4px 9px rgba(0, 0, 0, 0.9),
+    inset -4px -4px 9px rgba(71, 85, 105, 0.4),
+    inset 6px 6px 12px rgba(0, 0, 0, 0.72),
+    inset -6px -6px 12px rgba(100, 116, 139, 0.2),
+    inset 0 2px 3px rgba(0, 0, 0, 1),
+    inset 0 -2px 3px rgba(71, 85, 105, 0.4),
+    inset 0 0 15px rgba(0, 0, 0, 0.6),
+    0 1px 1px rgba(255, 255, 255, 0.06),
+    0 2px 4px rgba(0, 0, 0, 0.4),
+    0 6px 14px rgba(0, 0, 0, 0.4),
+    0 12px 24px rgba(0, 0, 0, 0.28);
+}
+
+/* Deep inner groove / rim */
+.ts-groove {
+  position: absolute;
+  inset: 2px;
+  border-radius: 9999px;
+  pointer-events: none;
+  box-shadow:
+    inset 0 2px 5px rgba(100, 116, 139, 0.4),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.85);
+  transition: box-shadow 0.32s ease;
+}
+
+.ts-btn[aria-checked="true"] .ts-groove {
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.9),
+    inset 0 -1px 2px rgba(71, 85, 105, 0.32);
+}
+
+/* Multi-layer glossy overlay */
+.ts-gloss {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  background:
+    radial-gradient(ellipse at top, rgba(255, 255, 255, 0.82) 0%, transparent 50%),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.72) 0%, transparent 30%, transparent 70%, rgba(148, 163, 184, 0.16) 100%);
+}
+
+.ts-btn[aria-checked="true"] .ts-gloss {
+  background:
+    radial-gradient(ellipse at top, rgba(71, 85, 105, 0.18) 0%, transparent 50%),
+    linear-gradient(to bottom, rgba(71, 85, 105, 0.22) 0%, transparent 30%, transparent 70%, rgba(0, 0, 0, 0.34) 100%);
+}
+
+/* Ambient occlusion inner depth */
+.ts-ao {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  box-shadow: inset 0 0 12px rgba(148, 163, 184, 0.22);
+}
+
+.ts-btn[aria-checked="true"] .ts-ao {
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.52);
+}
+
+/* Background sun / moon slot icons */
+.ts-icons {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 11px;
+  pointer-events: none;
+}
+
+.ts-icons svg,
+.ts-thumb-icon svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ts-icons .ts-ic-sun {
+  color: #d97706;
+  transition: color 0.3s ease;
+}
+
+.ts-icons .ts-ic-moon {
+  color: #334155;
+  transition: color 0.3s ease;
+}
+
+.ts-btn[aria-checked="true"] .ts-icons .ts-ic-sun,
+.ts-btn[aria-checked="true"] .ts-icons .ts-ic-moon {
+  color: #fef9c3;
+}
+
+/* Circular thumb driven by damped spring physics in theme-switcher.js */
+.ts-thumb {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ts-thumb);
+  height: var(--ts-thumb);
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(145deg, #ffffff 0%, #fefefe 50%, #f8fafc 100%);
+  box-shadow:
+    inset 2px 2px 3px rgba(203, 213, 225, 0.3),
+    inset -2px -2px 3px rgba(255, 255, 255, 1),
+    inset 0 1px 2px rgba(255, 255, 255, 1),
+    0 1px 2px rgba(255, 255, 255, 1),
+    0 6px 18px rgba(0, 0, 0, 0.16),
+    0 3px 8px rgba(0, 0, 0, 0.11),
+    0 1px 3px rgba(0, 0, 0, 0.08);
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ts-btn[aria-checked="true"] .ts-thumb {
+  border-color: rgba(148, 163, 184, 0.32);
+  background: linear-gradient(145deg, #64748b 0%, #475569 50%, #334155 100%);
+  box-shadow:
+    inset 2px 2px 3px rgba(100, 116, 139, 0.42),
+    inset -2px -2px 3px rgba(0, 0, 0, 0.8),
+    inset 0 1px 1px rgba(255, 255, 255, 0.15),
+    0 1px 2px rgba(255, 255, 255, 0.1),
+    0 6px 18px rgba(0, 0, 0, 0.56),
+    0 3px 8px rgba(0, 0, 0, 0.46),
+    0 1px 3px rgba(0, 0, 0, 0.38);
+}
+
+.ts-thumb-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.42) 0%, transparent 40%, rgba(0, 0, 0, 0.1) 100%);
+}
+
+.ts-thumb-icon {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f59e0b;
+  transition: color 0.3s ease;
+}
+
+.ts-btn[aria-checked="true"] .ts-thumb-icon {
+  color: #fef08a;
+}
+
+.ts-thumb-icon .ts-ic-moon {
+  display: none;
+}
+
+.ts-btn[aria-checked="true"] .ts-thumb-icon .ts-ic-sun {
+  display: none;
+}
+
+.ts-btn[aria-checked="true"] .ts-thumb-icon .ts-ic-moon {
+  display: block;
+}
+
+/* Expanding grainy burst particles emitted on toggle */
+.ts-burst {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ts-particle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  opacity: 0;
+  transform: scale(0);
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.72) 0%, rgba(251, 191, 36, 0) 70%);
+  will-change: transform, opacity;
+  animation: ts-burst-light var(--ts-dur, 0.6s) ease-out var(--ts-del, 0s) forwards;
+}
+
+.ts-particle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  opacity: 0.42;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.ts-btn[aria-checked="true"] .ts-particle {
+  background: radial-gradient(circle, rgba(147, 197, 253, 0.54) 0%, rgba(147, 197, 253, 0) 70%);
+  animation-name: ts-burst-dark;
+}
+
+@keyframes ts-burst-light {
+  0% { transform: scale(0); opacity: 0; }
+  45% { opacity: 1; }
+  100% { transform: scale(8); opacity: 0; }
+}
+
+@keyframes ts-burst-dark {
+  0% { transform: scale(0); opacity: 0; }
+  45% { opacity: 1; }
+  100% { transform: scale(6); opacity: 0; }
+}
+
+/* Smooth theme cross-fade active ONLY during toggle so scroll-driven animations stay crisp */
+html.theme-animating body,
+html.theme-animating .glass,
+html.theme-animating .experience-card,
+html.theme-animating .card,
+html.theme-animating .skills,
+html.theme-animating .background-block,
+html.theme-animating .contact-glass,
+html.theme-animating .project-slide,
+html.theme-animating .pc-dim,
+html.theme-animating .pd-fig,
+html.theme-animating .pp-pn,
+html.theme-animating .pp-tip-box,
+html.theme-animating .skip-link {
+  transition:
+    background-color 0.55s ease-in-out,
+    background 0.55s ease-in-out,
+    color 0.45s ease-in-out,
+    border-color 0.45s ease-in-out,
+    box-shadow 0.45s ease-in-out;
+}
+
+/* Compact mobile sizing so nav + toggle coexist neatly at 320px-767px */
+@media (max-width: 767px) {
+  .header-actions {
+    gap: 0.42rem;
+    max-width: calc(100vw - 0.9rem);
+  }
+  .ts-btn {
+    --ts-w: 58px;
+    --ts-h: 36px;
+    --ts-pad: 3px;
+    --ts-thumb: 26px;
+  }
+  .ts-icons {
+    padding: 0 7px;
+  }
+  .ts-icons svg,
+  .ts-thumb-icon svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@media (max-width: 450px) {
+  .header-actions {
+    gap: 0.32rem;
+    max-width: calc(100vw - 0.5rem);
+  }
+  .ts-btn {
+    --ts-w: 48px;
+    --ts-h: 32px;
+    --ts-pad: 3px;
+    --ts-thumb: 22px;
+  }
+  .ts-btn::after {
+    inset: -6px;
+  }
+  .ts-icons {
+    padding: 0 6px;
+  }
+  .ts-icons svg,
+  .ts-thumb-icon svg {
+    width: 11px;
+    height: 11px;
+  }
+}
+
+@media (max-width: 340px) {
+  .header-actions {
+    gap: 0.26rem;
+    max-width: calc(100vw - 0.35rem);
+  }
+  .ts-btn {
+    --ts-w: 44px;
+    --ts-h: 30px;
+    --ts-pad: 3px;
+    --ts-thumb: 20px;
+  }
+  .ts-btn::after {
+    inset: -7px;
+  }
+  .ts-icons {
+    padding: 0 5px;
+  }
+  .ts-icons svg,
+  .ts-thumb-icon svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-btn,
+  .ts-groove,
+  .ts-thumb,
+  .ts-icons .ts-ic-sun,
+  .ts-icons .ts-ic-moon,
+  .ts-thumb-icon {
+    transition: none !important;
+  }
+  .ts-particle {
+    display: none !important;
+  }
+}

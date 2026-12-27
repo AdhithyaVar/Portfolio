@@ -1,0 +1,148 @@
+/* Ultra-smooth bottom-to-top logo curtain transition (dark & light mode aware).
+ * Combines:
+ *   - Feathered gradient leading/trailing aprons (no harsh knife edge, pure static GPU layer)
+ *   - Asymmetric velvet easing: easeOutQuint entry + zero-jolt easeInOutCubic release
+ *   - Subtle opposing page recession/lift & buoyant logo counter-drift (transform/opacity only)
+ */
+
+.pt-veil {
+  --pt-bg: #0a0a0a;
+  --pt-edge: rgba(236, 232, 225, 0.10);
+  --pt-dot: rgba(236, 232, 225, 0.036);
+  --pt-logo-filter: invert(0.93);
+  --pt-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --pt-ease-exit: cubic-bezier(0.65, 0, 0.35, 1);
+  --pt-ease-soft: cubic-bezier(0.23, 1, 0.32, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: all;
+  overflow: visible;
+  background-color: var(--pt-bg);
+  background-image: radial-gradient(var(--pt-dot) 1px, transparent 1px);
+  background-size: 12px 12px;
+  display: grid;
+  place-items: center;
+  transform: translate3d(0, calc(100% + 96px), 0);
+  will-change: transform;
+  backface-visibility: hidden;
+  contain: layout style;
+}
+
+:root[data-theme="light"] .pt-veil {
+  --pt-bg: #f6f4f0;
+  --pt-edge: rgba(18, 17, 16, 0.08);
+  --pt-dot: rgba(18, 17, 16, 0.034);
+  --pt-logo-filter: invert(0);
+}
+
+/* Soft 88px feathered gradient aprons baked statically outside the panel edges (zero repaint) */
+.pt-veil::before,
+.pt-veil::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 88px;
+  pointer-events: none;
+}
+.pt-veil::before {
+  top: -88px;
+  background: linear-gradient(to top, var(--pt-bg) 0%, rgba(10, 10, 10, 0.62) 40%, transparent 100%);
+  border-bottom: 1px solid var(--pt-edge);
+}
+.pt-veil::after {
+  bottom: -88px;
+  background: linear-gradient(to bottom, var(--pt-bg) 0%, rgba(10, 10, 10, 0.62) 40%, transparent 100%);
+  border-top: 1px solid var(--pt-edge);
+}
+:root[data-theme="light"] .pt-veil::before {
+  background: linear-gradient(to top, var(--pt-bg) 0%, rgba(246, 244, 240, 0.66) 40%, transparent 100%);
+}
+:root[data-theme="light"] .pt-veil::after {
+  background: linear-gradient(to bottom, var(--pt-bg) 0%, rgba(246, 244, 240, 0.66) 40%, transparent 100%);
+}
+
+.pt-logo {
+  display: block;
+  width: clamp(60px, 7.6vw, 84px);
+  height: clamp(60px, 7.6vw, 84px);
+  object-fit: contain;
+  filter: var(--pt-logo-filter);
+  user-select: none;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.91);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+/* Instant closed cover shown on incoming pages before frame 0 */
+.pt-veil.is-closed {
+  transform: translate3d(0, 0, 0);
+}
+.pt-veil.is-closed .pt-logo {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Exit: silky velvet rise from below while the outgoing page softly recedes */
+.pt-veil.is-closing {
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.56s var(--pt-ease-enter);
+}
+.pt-veil.is-closing .pt-logo {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.36s 0.1s var(--pt-ease-soft),
+    transform 0.56s 0.04s var(--pt-ease-enter);
+}
+
+/* Reveal: zero-jolt acceleration smoothly coasting up off the top edge */
+.pt-veil.is-opening {
+  pointer-events: none;
+  transform: translate3d(0, calc(-100% - 96px), 0);
+  transition: transform 0.72s var(--pt-ease-exit);
+}
+.pt-veil.is-opening .pt-logo {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0) scale(0.95);
+  transition:
+    opacity 0.30s var(--pt-ease-soft),
+    transform 0.62s var(--pt-ease-exit);
+}
+
+/* Subtle depth parallax on <main> strictly during exit/reveal (cleared afterward so sticky works) */
+html.pt-exiting main {
+  transform: translate3d(0, -14px, 0) scale(0.986);
+  opacity: 0.72;
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: transform, opacity;
+}
+
+@keyframes pt-main-arrive {
+  from {
+    transform: translate3d(0, 14px, 0) scale(0.992);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+html.pt-revealing main {
+  animation: pt-main-arrive 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-veil,
+  .pt-logo,
+  html.pt-exiting main,
+  html.pt-revealing main {
+    transition: none !important;
+    animation: none !important;
+  }
+}

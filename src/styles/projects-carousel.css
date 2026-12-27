@@ -1,0 +1,525 @@
+/* Projects section: monochrome glassmorphic stacked-card carousel (carousel-07 motion semantics). */
+
+/* ---------------------------------------------------------------- layout */
+#work {
+  padding-bottom: 3.6rem;
+  align-items: center;
+}
+/* The intro scrim bleeds past its box; clip it so phones cannot pan sideways. */
+@media (max-width: 1023px) {
+  #work {
+    overflow-x: clip;
+  }
+}
+.work-intro {
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto 1.6rem;
+  padding: 0.45rem 1.2rem 0.65rem;
+  text-align: center;
+  position: relative;
+  z-index: 3;
+  text-shadow: 0 0 18px var(--bg), 0 0 32px var(--bg);
+}
+.work-intro::before {
+  content: "";
+  position: absolute;
+  inset: -1.6rem -3rem -1.1rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 76% 76% at 50% 50%, var(--work-intro-scrim) 0%, var(--work-intro-scrim-mid) 62%, transparent 94%);
+}
+:root {
+  --work-intro-scrim: rgba(0, 0, 0, 0.88);
+  --work-intro-scrim-mid: rgba(0, 0, 0, 0.64);
+  --pc-chip-bg: rgba(0, 0, 0, 0.68);
+}
+:root[data-theme="light"] {
+  --work-intro-scrim: rgba(246, 244, 240, 0.94);
+  --work-intro-scrim-mid: rgba(246, 244, 240, 0.72);
+  --pc-chip-bg: rgba(246, 244, 240, 0.86);
+}
+.work-intro .eyebrow {
+  margin-bottom: 0.7rem;
+}
+.work-intro h2 {
+  margin-bottom: 0.7rem;
+}
+.work-intro p {
+  margin-inline: auto;
+}
+.work-intro p:last-child {
+  margin-bottom: 0;
+}
+.work-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.work-content {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 82rem;
+  margin: 0 auto;
+}
+/* Full-stage centered slot behind the card deck: portfolio-scene.js places the Three.js neural network here. */
+.project-model-slot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: clamp(500px, 72svh, 700px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- carousel shell */
+.project-carousel {
+  --pc-dot-bg: rgba(236, 232, 225, 0.3);
+  --pc-dot-hover: rgba(236, 232, 225, 0.7);
+  --pc-slide-border: rgba(236, 232, 225, 0.2);
+  --pc-slide-border-active: rgba(236, 232, 225, 0.38);
+  --pc-slide-border-hover: rgba(236, 232, 225, 0.44);
+  --pc-slide-border-idle-hover: rgba(236, 232, 225, 0.32);
+  --pc-slide-bg: linear-gradient(180deg, rgba(22, 21, 19, 0.74) 0%, rgba(9, 9, 9, 0.80) 56%, rgba(4, 4, 4, 0.86) 100%);
+  --pc-slide-fb: rgba(10, 10, 9, 0.95);
+  --pc-slide-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 28px 68px rgba(0, 0, 0, 0.78);
+  --pc-slide-shadow-active: inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 34px 78px rgba(0, 0, 0, 0.82);
+  --pc-sheen: radial-gradient(85% 55% at 50% 0%, rgba(236, 232, 225, 0.09) 0%, rgba(236, 232, 225, 0) 72%), linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0) 36%, rgba(0, 0, 0, 0.42) 100%);
+  --pc-dim-bg: #000000;
+  --pc-num-fg: rgba(236, 232, 225, 0.16);
+  --pc-badge-bg: rgba(236, 232, 225, 0.94);
+  --pc-badge-fg: #080808;
+  --pc-badge-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  position: relative;
+  width: 100%;
+  will-change: opacity, transform, filter;
+}
+:root[data-theme="light"] .project-carousel {
+  --pc-dot-bg: rgba(18, 17, 16, 0.28);
+  --pc-dot-hover: rgba(18, 17, 16, 0.65);
+  --pc-slide-border: rgba(18, 17, 16, 0.16);
+  --pc-slide-border-active: rgba(18, 17, 16, 0.32);
+  --pc-slide-border-hover: rgba(18, 17, 16, 0.42);
+  --pc-slide-border-idle-hover: rgba(18, 17, 16, 0.26);
+  --pc-slide-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(250, 248, 244, 0.86) 56%, rgba(242, 238, 232, 0.92) 100%);
+  --pc-slide-fb: rgba(255, 254, 252, 0.97);
+  --pc-slide-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(18, 17, 16, 0.04), 0 22px 54px rgba(24, 20, 16, 0.12);
+  --pc-slide-shadow-active: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(18, 17, 16, 0.05), 0 28px 64px rgba(24, 20, 16, 0.17);
+  --pc-sheen: radial-gradient(85% 55% at 50% 0%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 72%), linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 36%, rgba(24, 20, 16, 0.05) 100%);
+  --pc-dim-bg: #ebe6de;
+  --pc-num-fg: rgba(18, 17, 16, 0.11);
+  --pc-badge-bg: #121110;
+  --pc-badge-fg: #f7f5f2;
+  --pc-badge-shadow: 0 6px 16px rgba(24, 20, 16, 0.18);
+}
+.pc-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.9rem;
+  margin-bottom: 1.1rem;
+}
+html:not(.js) .pc-controls,
+html:not(.js) .pc-status,
+html:not(.js) .pc-drag-hint {
+  display: none;
+}
+.pc-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  color: var(--fg);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.2s ease, background-color 0.2s ease;
+}
+.pc-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pc-btn:active {
+  transform: scale(0.94);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pc-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--edge-hover);
+    background-color: var(--btn-hover-bg);
+  }
+}
+.pc-count {
+  min-width: 5.2rem;
+  padding: 0.4rem 0.72rem;
+  border-radius: 99px;
+  background: var(--pc-chip-bg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  text-align: center;
+  font: 400 0.8rem/1 var(--sans);
+  letter-spacing: 0.22em;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.pc-dots {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: 0;
+  padding: 0.1rem 0.22rem;
+  border-radius: 99px;
+  background: var(--pc-chip-bg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.pc-dot {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 50%;
+}
+@media (pointer: coarse) {
+  .pc-dot {
+    width: 36px;
+    height: 36px;
+  }
+}
+.pc-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pc-dot-bg);
+  transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.25s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pc-dot:hover::before {
+    background: var(--pc-dot-hover);
+  }
+}
+.pc-dot[aria-current="true"]::before {
+  background: var(--fg);
+  transform: scale(1.4);
+}
+.pc-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.pc-drag-hint {
+  margin: 0.25rem 0 0;
+  max-width: none;
+  text-align: center;
+  font: 400 0.74rem/1.4 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+/* ---------------------------------------------------------------- stacked card stage */
+.pc-viewport {
+  position: relative;
+  width: 100%;
+  height: var(--pc-h, 36rem);
+  overflow: visible;
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.pc-viewport.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.project-slide {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: min(calc(100% - 2.6rem), 33rem);
+  min-height: 31rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 2rem 2.2rem 2rem;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--pc-slide-border);
+  background: var(--pc-slide-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: var(--pc-slide-shadow);
+  transform: translate3d(-50%, -50%, 0);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.project-slide.is-active {
+  border-color: var(--pc-slide-border-active);
+  box-shadow: var(--pc-slide-shadow-active);
+}
+.project-slide:not(.is-active) {
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .project-slide.is-active:hover {
+    border-color: var(--pc-slide-border-hover);
+  }
+  .project-slide:not(.is-active):hover {
+    border-color: var(--pc-slide-border-idle-hover);
+  }
+}
+
+/* Monochrome radial studio sheen (replaces card photography while matching portfolio mood) */
+.pc-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--pc-sheen);
+  z-index: 0;
+}
+
+/* Dynamic dimming overlay driven by card offset (carousel-07 effect) */
+.pc-dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--pc-dim-bg);
+  opacity: 0;
+  z-index: 4;
+  will-change: opacity;
+}
+
+/* Watermark index & frosted monochrome top-right badge */
+.ps-num {
+  position: relative;
+  z-index: 2;
+  font: 500 2.1rem/1 var(--serif);
+  letter-spacing: 0.04em;
+  color: var(--pc-num-fg);
+  margin: 0 0 1.05rem;
+  user-select: none;
+}
+.ps-badge {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.55rem;
+  z-index: 3;
+  padding: 0.28rem 0.78rem;
+  border-radius: 99px;
+  background: var(--pc-badge-bg);
+  color: var(--pc-badge-fg);
+  font: 500 0.68rem/1.2 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: var(--pc-badge-shadow);
+  pointer-events: none;
+}
+
+.ps-head,
+.ps-body {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+.ps-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1 1 auto;
+  will-change: opacity;
+}
+.ps-eyebrow {
+  margin: 0 0 0.45rem;
+  max-width: none;
+  font: 400 0.7rem/1.4 var(--sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.project-slide h3 {
+  margin: 0 0 0.6rem;
+  font: 600 clamp(1.38rem, 1.9vw, 1.66rem)/1.14 var(--serif);
+  color: var(--fg);
+  overflow-wrap: break-word;
+}
+.project-slide .ps-tag {
+  margin: 0 0 0.8rem;
+  max-width: none;
+  font-size: 0.96rem;
+  line-height: 1.48;
+  color: var(--fg);
+}
+.ps-points {
+  margin: 0 0 0.95rem;
+  padding-left: 1.08rem;
+  color: var(--soft);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.ps-points li {
+  margin: 0 0 0.32rem;
+}
+.project-slide .tags {
+  margin: auto 0 1rem;
+  padding-top: 0.2rem;
+  gap: 0.36rem;
+}
+.project-slide .tags li {
+  font-size: 0.72rem;
+  padding: 0.14rem 0.66rem;
+}
+.ps-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+.ps-actions .btn.sm {
+  min-height: 40px;
+  padding: 0.5rem 1.08rem;
+  font-size: 0.84rem;
+}
+.ps-actions .btn span[aria-hidden="true"] {
+  margin-left: 0.4em;
+}
+.project-slide .ps-note {
+  flex-basis: 100%;
+  margin: 0.15rem 0 0;
+  max-width: none;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--mute);
+}
+
+/* Without JavaScript the slides become a plain vertical list. */
+html:not(.js) .pc-viewport {
+  display: block;
+  height: auto;
+  cursor: auto;
+}
+html:not(.js) .project-slide {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  min-height: 0;
+  transform: none;
+  margin-bottom: 1rem;
+}
+html:not(.js) .pc-dim {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- small screens */
+@media (max-width: 1023px) {
+  .work-intro {
+    max-width: 44rem;
+  }
+  .work-content {
+    max-width: none;
+  }
+  .project-slide {
+    width: min(calc(100% - 3.2rem), 28rem);
+    min-height: 29.5rem;
+    padding: 1.75rem 1.85rem 1.75rem;
+  }
+  .project-model-slot {
+    min-height: 100%;
+    height: 100%;
+    margin: 0;
+  }
+  .pc-viewport {
+    overflow: hidden;
+    margin: 0 -1rem;
+    width: calc(100% + 2rem);
+  }
+}
+@media (max-width: 767px) {
+  #work {
+    padding-bottom: 2.6rem;
+  }
+  .project-slide {
+    width: min(calc(100% - 2.6rem), 23rem);
+    min-height: 27.5rem;
+    padding: 1.45rem 1.35rem 1.45rem;
+  }
+  .ps-badge {
+    top: 1.25rem;
+    right: 1.2rem;
+    font-size: 0.64rem;
+    padding: 0.24rem 0.66rem;
+  }
+  .ps-num {
+    font-size: 1.75rem;
+    margin-bottom: 0.85rem;
+  }
+  .pc-dots {
+    flex: 0 0 auto;
+    margin-left: 0;
+  }
+  .ps-points {
+    font-size: 0.86rem;
+  }
+}
+@media (max-width: 420px) {
+  .project-slide {
+    width: min(calc(100% - 2.4rem), 19.5rem);
+    padding: 1.25rem 1.1rem 1.3rem;
+  }
+  .ps-actions .btn.sm {
+    width: auto;
+  }
+}
+
+/* ---------------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .project-slide {
+    transition: opacity 0.22s ease, border-color 0.22s ease !important;
+  }
+  .pc-btn,
+  .pc-btn:active,
+  .pc-dot::before {
+    transition: none !important;
+    transform: none !important;
+  }
+  .pc-viewport {
+    cursor: default;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .project-slide {
+    background: var(--pc-slide-fb);
+  }
+}
+
+/* ---------------------------------------------------------------- leaving for a project page */
+@media (prefers-reduced-motion: no-preference) {
+  html.pc-leaving body {
+    opacity: 0;
+    transition: opacity 0.18s ease-out;
+    pointer-events: none;
+  }
+}

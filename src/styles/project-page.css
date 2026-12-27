@@ -1,0 +1,550 @@
+/* Project pages: projects/<slug>.html, one per project, opened by the Details button on a slide.
+   project-page.js imports this file after base.css, shared by every project page. The page is plain HTML and
+   CSS; project-page.js only adds the 3D model in .pp-stage (and a fade-out fallback), so the text never depends
+   on a script. The architecture diagram rules (.pd-fig and .pd-svg) live here too.
+   Entry: browsers with cross-document view transitions cross-fade from the portfolio (the @view-transition rule
+   below), the title block and first paragraph then rise in one after another, the model condenses in the panel,
+   and the sections below the first screen fade up as they scroll into view. All of it sits inside
+   prefers-reduced-motion: no-preference, and none of it hides content when it is not supported. */
+
+/* ---------------------------------------------------------------- page frame */
+body.pp-body {
+  --pp-ambient: rgba(255, 255, 255, 0.055);
+  --pp-header-fade: rgba(0, 0, 0, 0.94);
+  --pp-header-zero: rgba(0, 0, 0, 0);
+  --pp-fig-bg: #0b0b0b;
+  --pp-svg-arrow: rgba(236, 232, 225, 0.85);
+  --pp-svg-edge: rgba(236, 232, 225, 0.6);
+  --pp-svg-grp: rgba(236, 232, 225, 0.26);
+  --pp-svg-node-bg: #101010;
+  --pp-svg-node-stroke: rgba(236, 232, 225, 0.42);
+  --pp-svg-io-bg: #1a1917;
+  --pp-svg-model-stroke: rgba(236, 232, 225, 0.95);
+  --pp-svg-store-in: rgba(236, 232, 225, 0.3);
+  --pp-pn-bg: rgba(8, 8, 8, 0.86);
+  --pp-pn-hover: rgba(255, 255, 255, 0.06);
+  --pp-stage-glow: rgba(255, 255, 255, 0.075);
+  --pp-stage-glow-zero: rgba(255, 255, 255, 0);
+  --pp-tip-dot-border: rgba(236, 232, 225, 0.95);
+  --pp-tip-dot-bg: rgba(0, 0, 0, 0.5);
+  --pp-tip-dot-halo: rgba(236, 232, 225, 0.12);
+  --pp-tip-line: rgba(236, 232, 225, 0.6);
+  --pp-tip-border: rgba(236, 232, 225, 0.3);
+  --pp-tip-bg: rgba(9, 9, 9, 0.88);
+  --pp-tip-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
+  min-height: 100vh;
+  min-height: 100svh;
+  background-color: var(--bg);
+  background-image: radial-gradient(60rem 26rem at 82% -4%, var(--pp-ambient), rgba(255, 255, 255, 0) 70%);
+  background-repeat: no-repeat;
+}
+:root[data-theme="light"] body.pp-body {
+  --pp-ambient: rgba(18, 17, 16, 0.045);
+  --pp-header-fade: rgba(246, 244, 240, 0.94);
+  --pp-header-zero: rgba(246, 244, 240, 0);
+  --pp-fig-bg: #fcfbf9;
+  --pp-svg-arrow: rgba(18, 17, 16, 0.85);
+  --pp-svg-edge: rgba(18, 17, 16, 0.62);
+  --pp-svg-grp: rgba(18, 17, 16, 0.28);
+  --pp-svg-node-bg: #ffffff;
+  --pp-svg-node-stroke: rgba(18, 17, 16, 0.42);
+  --pp-svg-io-bg: #f0ece5;
+  --pp-svg-model-stroke: rgba(18, 17, 16, 0.92);
+  --pp-svg-store-in: rgba(18, 17, 16, 0.28);
+  --pp-pn-bg: rgba(255, 254, 252, 0.86);
+  --pp-pn-hover: rgba(18, 17, 16, 0.05);
+  --pp-stage-glow: rgba(18, 17, 16, 0.045);
+  --pp-stage-glow-zero: rgba(18, 17, 16, 0);
+  --pp-tip-dot-border: rgba(18, 17, 16, 0.95);
+  --pp-tip-dot-bg: rgba(255, 255, 255, 0.85);
+  --pp-tip-dot-halo: rgba(18, 17, 16, 0.10);
+  --pp-tip-line: rgba(18, 17, 16, 0.58);
+  --pp-tip-border: rgba(18, 17, 16, 0.22);
+  --pp-tip-bg: rgba(255, 254, 252, 0.92);
+  --pp-tip-shadow: 0 8px 24px rgba(24, 20, 16, 0.12);
+}
+/* The header floats over the page. A soft fade keeps scrolling text from running into the brand mark. */
+.pp-body header {
+  background: linear-gradient(to bottom, var(--pp-header-fade) 35%, var(--pp-header-zero));
+}
+.pp-brand {
+  color: inherit;
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pp-brand:hover {
+    color: var(--text-strong);
+  }
+}
+.pp-body nav a span[aria-hidden="true"] {
+  margin-right: 0.3em;
+}
+
+.pp {
+  max-width: 92rem;
+  margin: 0 auto;
+  padding: 5.6rem clamp(1.2rem, 5vw, 4rem) 3.2rem;
+}
+
+/* ---------------------------------------------------------------- title block */
+.pp-head {
+  margin-bottom: 2.2rem;
+}
+.pp .eyebrow {
+  max-width: none;
+  margin-bottom: 0.9rem;
+}
+.pp h1 {
+  margin: 0 0 0.9rem;
+  font-size: clamp(1.9rem, 4.2vw, 3rem);
+  line-height: 1.08;
+  overflow-wrap: break-word;
+}
+.pp .pp-tag {
+  max-width: 46ch;
+  margin: 0 0 1.4rem;
+  font-size: clamp(1.05rem, 1.7vw, 1.22rem);
+  line-height: 1.55;
+  color: var(--fg);
+}
+.pp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.8rem;
+}
+.pp-actions .btn.sm {
+  min-height: 42px;
+  padding: 0.55rem 1.2rem;
+  font-size: 0.88rem;
+}
+.pp-actions .btn span[aria-hidden="true"] {
+  margin-left: 0.45em;
+}
+.pp .pp-note {
+  flex-basis: 100%;
+  max-width: none;
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--mute);
+}
+
+/* ---------------------------------------------------------------- write-up */
+.pp-grid > * {
+  max-width: 46rem;
+}
+.pp .pd-lead {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.6vw, 1.18rem);
+  line-height: 1.65;
+  color: var(--fg);
+}
+.pp h2 {
+  margin: 2.2rem 0 0.8rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--line);
+  font: 600 clamp(1.35rem, 2.1vw, 1.7rem)/1.2 var(--serif);
+  letter-spacing: 0;
+  color: var(--fg);
+}
+.pp .pd-flow,
+.pp .pd-list {
+  margin: 0;
+  padding-left: 1.3rem;
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.pp .pd-flow li,
+.pp .pd-list li {
+  margin: 0 0 0.5rem;
+  padding-left: 0.25rem;
+}
+.pp .pd-flow li::marker {
+  color: var(--mute);
+}
+.pp .tags {
+  margin: 0;
+}
+.pp .tags li {
+  padding: 0.2rem 0.8rem;
+  font-size: 0.82rem;
+}
+
+/* ---------------------------------------------------------------- architecture diagram */
+.pd-fig {
+  max-width: 34rem;
+  margin: 1.6rem 0 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--pp-fig-bg);
+}
+.pd-scroll {
+  overflow-x: auto;
+  padding: 0.7rem;
+  border-radius: 12px;
+}
+.pd-scroll:focus-visible {
+  outline-offset: -3px;
+}
+.pd-svg {
+  display: block;
+  width: 100%;
+  min-width: 400px;
+  height: auto;
+}
+.pd-fig figcaption {
+  padding: 0 0.9rem 0.8rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--mute);
+}
+.pd-hint {
+  display: none;
+}
+.pd-svg marker path {
+  fill: var(--pp-svg-arrow);
+}
+.pd-svg .edge {
+  fill: none;
+  stroke: var(--pp-svg-edge);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.pd-svg .edge.dash {
+  stroke-dasharray: 5 4;
+}
+.pd-svg .elbl {
+  font: 400 10.5px var(--sans);
+  fill: var(--soft);
+  paint-order: stroke;
+  stroke: var(--pp-fig-bg);
+  stroke-width: 3px;
+}
+.pd-svg .grp rect {
+  fill: none;
+  stroke: var(--pp-svg-grp);
+  stroke-dasharray: 3 5;
+}
+.pd-svg .grp text {
+  font: 400 10px var(--sans);
+  letter-spacing: 0.14em;
+  fill: var(--mute);
+}
+.pd-svg .node rect {
+  fill: var(--pp-svg-node-bg);
+  stroke: var(--pp-svg-node-stroke);
+  stroke-width: 1.2;
+}
+.pd-svg .node.io rect {
+  fill: var(--pp-svg-io-bg);
+}
+.pd-svg .node.model rect {
+  stroke: var(--pp-svg-model-stroke);
+  stroke-width: 1.7;
+}
+.pd-svg .node.ext rect {
+  stroke-dasharray: 5 4;
+}
+.pd-svg .node.store rect.in {
+  fill: none;
+  stroke: var(--pp-svg-store-in);
+}
+.pd-svg .node text {
+  text-anchor: middle;
+}
+.pd-svg .node .t {
+  font: 500 13px var(--sans);
+  fill: var(--fg);
+}
+.pd-svg .node .s {
+  font: 300 11px var(--sans);
+  fill: var(--soft);
+}
+
+/* ---------------------------------------------------------------- previous / next project */
+.pp-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 70rem;
+  margin-top: 3rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--line);
+}
+.pp-pn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 44px;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--pp-pn-bg);
+  color: var(--fg);
+  text-decoration: none;
+  transition: border-color 0.25s, background-color 0.25s;
+}
+.pp-pn:focus-visible {
+  border-color: var(--edge);
+  background: var(--pp-pn-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pp-pn:hover {
+    border-color: var(--edge);
+    background: var(--pp-pn-hover);
+  }
+}
+.pp-next {
+  align-items: flex-end;
+  text-align: right;
+}
+.pp-dir {
+  font: 400 0.72rem/1.4 var(--sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.pp-name {
+  font: 600 1.15rem/1.25 var(--serif);
+  overflow-wrap: break-word;
+}
+
+/* ---------------------------------------------------------------- 3D model panel */
+/* Decorative: project-page.js draws one canvas in here. Without JavaScript, or when the script removes it
+   (html.pp-3d-off: no three.js, no WebGL), the panel is not shown and the page is the plain single column.
+   The soft fade at the panel's edges is on the canvas, not on the panel, so a part label (.pp-tip, further down)
+   that sits near an edge is not faded with it. */
+.pp-stage {
+  display: none;
+  position: relative;
+  height: clamp(230px, 40svh, 360px);
+  margin: 0 0 1.8rem;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+}
+html.js:not(.pp-3d-off) .pp-stage {
+  display: block;
+}
+.pp-stage::before {                      /* a soft glow, so the panel never reads as an empty box while the model loads */
+  content: "";
+  position: absolute;
+  inset: -4%;
+  background: radial-gradient(closest-side, var(--pp-stage-glow), var(--pp-stage-glow-zero) 74%);
+}
+.pp-stage canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
+}
+
+/* Part names. project-page.js adds .pp-tip inside the panel: a small label that appears beside a part of the model
+   while the pointer is close to it (or for a moment after a tap), joined to the touched spot by a thin line. The
+   script sets the position of the three pieces; this only dresses them. It never takes pointer events, and it is
+   hidden from assistive technology with the rest of the panel, which only repeats what the text says. */
+.pp-tip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.pp-tip[data-on="1"] {
+  opacity: 1;
+}
+.pp-tip-dot,
+.pp-tip-line,
+.pp-tip-box {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.pp-tip-dot {
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border: 1.5px solid var(--pp-tip-dot-border);
+  border-radius: 50%;
+  background: var(--pp-tip-dot-bg);
+  box-shadow: 0 0 0 4px var(--pp-tip-dot-halo);
+}
+.pp-tip-line {
+  height: 1px;
+  transform-origin: 0 50%;
+  background: var(--pp-tip-line);
+}
+.pp-tip-box {
+  display: block;
+  max-width: min(15rem, calc(100% - 12px));
+  padding: 0.5rem 0.8rem 0.55rem;
+  border: 1px solid var(--pp-tip-border);
+  border-radius: 10px;
+  background: var(--pp-tip-bg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--pp-tip-shadow);
+}
+.pp-tip-name {
+  display: block;
+  font: 600 0.86rem/1.25 var(--sans);
+  letter-spacing: 0.01em;
+  color: var(--fg);
+}
+.pp-tip-note {
+  display: block;
+  margin-top: 0.12rem;
+  font: 300 0.76rem/1.35 var(--sans);
+  color: var(--soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pp-tip {
+    transition: opacity 0.18s ease-out;
+  }
+  .pp-tip[data-on="0"] {
+    transition-duration: 0.3s;
+  }
+}
+
+/* ---------------------------------------------------------------- wide screens: text left, model right */
+/* From 1180px the model gets the whole right-hand column and stays in view, at any window height, while the
+   text scrolls past it. The diagram stays in the text column, after the opening paragraph. The two columns exist
+   only while the panel does: without JavaScript, three.js or WebGL (html.pp-3d-off) the page stays one column. */
+@media (min-width: 1180px) {
+  html.js:not(.pp-3d-off) .pp-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+    row-gap: 0;
+    align-items: start;
+  }
+  html.js:not(.pp-3d-off) .pp-grid > * {
+    grid-column: 1;
+    max-width: none;
+  }
+  html.js:not(.pp-3d-off) .pp-grid > .pp-stage {
+    grid-column: 2;
+    grid-row: 1 / span 40;
+    position: sticky;
+    top: 5.4rem;
+    height: clamp(340px, calc(100svh - 7.4rem), 46rem);
+    margin: 0;
+  }
+  html.js:not(.pp-3d-off) .pp-grid > .pd-fig {
+    max-width: 34rem;
+  }
+  html.js:not(.pp-3d-off) .pp h1 {
+    font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+  }
+}
+
+/* ---------------------------------------------------------------- cinematic entry */
+@keyframes pp-rise {
+  from { opacity: 0; transform: translate3d(0, var(--rise, 16px), 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pp-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pp-stage-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pp-reveal {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* First screen arrives cohesively right after the outgoing fade. */
+  .pp-body header {
+    animation: pp-fade 0.4s ease-out backwards;
+  }
+  .pp-head > * {
+    --rise: 12px;
+    animation: pp-rise 0.46s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .pp-head > .eyebrow { animation-delay: 0.03s; }
+  .pp-head > h1 { animation-delay: 0.07s; --rise: 16px; }
+  .pp-head > .pp-tag { animation-delay: 0.12s; }
+  .pp-head > .pp-actions { animation-delay: 0.17s; }
+  .pp-grid > .pd-lead {
+    animation: pp-rise 0.46s 0.22s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  html.js:not(.pp-3d-off) .pp-stage {
+    animation: pp-stage-in 0.7s 0.05s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  /* The diagram rises with the first screen when it is in view at load. Its own pieces carry that animation, so
+     the figure itself is free for the scroll-driven fade below: two animations on one element would hand over
+     to each other at the end of the rise and could pop. The two fades multiply. */
+  .pp-grid > .pd-fig > * {
+    animation: pp-rise 0.46s 0.26s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  /* Below the first screen: each block fades up as it scrolls into view (where scroll-driven animation exists). */
+  @supports (animation-timeline: view()) {
+    .pp-grid > h2,
+    .pp-grid > .pd-flow,
+    .pp-grid > .pd-list,
+    .pp-grid > .tags,
+    .pp-grid > .pd-fig {
+      animation: pp-reveal linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 42%;
+    }
+  }
+  /* When revealed behind the cinematic shutter, skip staggered opacity:0 delays so the entire
+     finished page appears cleanly in one shot without hollow diagram boxes. */
+  html.pt-settled .pp-body header,
+  html.pt-settled .pp-head > *,
+  html.pt-settled .pp-grid > .pd-lead,
+  html.pt-settled .pp-grid > .pd-fig > *,
+  html.pt-settled .pp-stage {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  /* Smooth outgoing fade fallback if needed. */
+  html.pp-leaving body {
+    opacity: 0;
+    transition: opacity 0.18s ease-out;
+    pointer-events: none;
+  }
+}
+@media print {
+  .pp * {
+    animation: none !important;
+  }
+  .pp-stage,
+  .pp-tip {
+    display: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- small screens */
+/* Below about 465px the diagram is wider than its box and scrolls sideways; say so. */
+@media (max-width: 465px) {
+  .pd-hint {
+    display: inline;
+  }
+}
+@media (max-width: 767px) {
+  .pp {
+    padding: 5.2rem 1.3rem 2.6rem;
+  }
+  .pp-head {
+    margin-bottom: 1.8rem;
+  }
+  .pp-pager {
+    grid-template-columns: 1fr;
+    margin-top: 2.4rem;
+  }
+  .pp-next {
+    align-items: flex-start;
+    text-align: left;
+  }
+}

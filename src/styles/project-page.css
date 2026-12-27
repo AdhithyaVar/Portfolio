@@ -346,9 +346,18 @@ html.js:not(.pp-3d-off) .pp-stage {
 }
 
 /* Part names. project-page.js adds .pp-tip inside the panel: a small label that appears beside a part of the model
-   while the pointer is close to it (or for a moment after a tap), joined to the touched spot by a thin line. The
-   script sets the position of the three pieces; this only dresses them. It never takes pointer events, and it is
-   hidden from assistive technology with the rest of the panel, which only repeats what the text says. */
+   while the pointer is close to it (or for a moment after a tap, or while stepping through the parts with the
+   arrow keys), joined to the touched spot by a thin line. The script sets the position of the three pieces; this
+   only dresses them. It never takes pointer events. The drawn label is hidden from assistive technology; when the
+   keyboard is used, .pp-live announces the same words. */
+.pp-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .pp-tip {
   position: absolute;
   inset: 0;

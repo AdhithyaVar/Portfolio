@@ -1,6 +1,7 @@
 /* Model 2 overlay: anatomical Brain cortical fibres, nodes, highlights, anchors, and sparks. */
 
 import * as THREE from 'three';
+import { lerp } from '../utils/device.js';
 
 export function createBrainLayer({ brainData, G, BG, dot, lowEnd, rn }) {
     const P = brainData.positions;
@@ -168,5 +169,21 @@ export function createBrainLayer({ brainData, G, BG, dot, lowEnd, rn }) {
       geo.attributes.position.needsUpdate = true;
     };
     group.scale.setScalar(3);
-    return { group, fm, nm, hm, am, sm, step };
+    /** Place, fade and animate the brain for this frame. */
+    const update = (pose, brainAngle, lightMix, dt) => {
+      const { isChainStage, brainOpacity, brainLocalScale, brainPosX, brainPosY, brainPosZ } = pose;
+      group.visible = isChainStage && brainOpacity > 0.008;
+      group.scale.setScalar(3 * brainLocalScale);
+      group.position.set(brainPosX, brainPosY, brainPosZ);
+      fm.opacity = lerp(0.56, 0.9, lightMix) * brainOpacity;
+      nm.opacity = lerp(0.88, 1.0, lightMix) * brainOpacity;
+      hm.opacity = brainOpacity;
+      am.opacity = brainOpacity;
+      sm.opacity = lerp(0.96, 1.0, lightMix) * brainOpacity;
+      if (group.visible) step(dt);
+      group.rotation.y = brainAngle;
+      group.rotation.x = 0;
+      group.rotation.z = 0;
+    };
+    return { group, fm, nm, hm, am, sm, update };
   };

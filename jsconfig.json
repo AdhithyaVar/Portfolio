@@ -9,6 +9,6 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*.js", "scripts/**/*.mjs", "vite.config.js", "eslint.config.js"],
+  "include": ["src/**/*.js", "scripts/**/*.mjs", "vite-plugins/**/*.js", "vite.config.js", "eslint.config.js"],
   "exclude": ["node_modules", "dist"]
 }

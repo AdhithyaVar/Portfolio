@@ -129,7 +129,8 @@ try {
     for (const m of text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
       const attrs = m[1];
       if (/\bsrc=/.test(attrs) || /application\/ld\+json/i.test(attrs)) continue;
-      const actual = `sha256-${crypto.createHash('sha256').update(m[2], 'utf8').digest('base64')}`;
+      // The browser reads CRLF as LF before hashing, so hash it the same way.
+      const actual = `sha256-${crypto.createHash('sha256').update(m[2].replace(/\r\n?/g, '\n'), 'utf8').digest('base64')}`;
       if (actual !== expectedCspHash) cspMismatches.push(`${relHtml}: ${actual}`);
     }
     // Track actual module entry scripts (exclude modulepreload shared Three.js vendor chunk)
@@ -169,14 +170,31 @@ try {
     brokenRefs.join(' | ') || `${htmlFiles.length}/5 clean`
   );
 
+  // The same policy is written into every page, for hosts that ignore _headers (GitHub Pages).
+  const metaExpected = cspLine.replace(/;\s*frame-ancestors [^;]+/, '');
+  const metaBad = [];
+  for (const relHtml of htmlFiles) {
+    const text = fs.readFileSync(path.join(DIST, relHtml), 'utf8');
+    const metas = [...text.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g)];
+    const firstScript = text.search(/<script\b/i);
+    if (metas.length !== 1 || metas[0][1] !== metaExpected || metas[0].index > firstScript) metaBad.push(relHtml);
+  }
+  assert('All 5 HTML files carry the same policy in a <meta> before any script', metaExpected !== '' && metaBad.length === 0, metaBad.join(', ') || `${htmlFiles.length}/5`);
+  const builtText = [
+    ...htmlFiles,
+    ...fs.readdirSync(path.join(DIST, 'static')).filter((f) => /\.(css|js)$/.test(f)).map((f) => `static/${f}`),
+  ];
+  const fontHostRefs = builtText.filter((f) => /fonts\.(googleapis|gstatic)\.com/.test(fs.readFileSync(path.join(DIST, f), 'utf8')));
+  assert('Fonts are self-hosted (no Google Fonts references in the build)', fontHostRefs.length === 0, fontHostRefs.join(', '));
+
   // 1c. Production bundle hygiene: no debug globals, unsafe DOM sinks, or app console.* calls
-  const allJsFiles = fs.readdirSync(path.join(DIST, 'assets')).filter((f) => f.endsWith('.js'));
+  const allJsFiles = fs.readdirSync(path.join(DIST, 'static')).filter((f) => f.endsWith('.js'));
   const debugTokens = ['__debugInfo', '__sceneHold', '__ppStage', '__modelAssetsReady', 'BrainModelData', 'NiwwrdRobotData'];
   const badDebug = [];
   const badSinks = [];
   const badConsole = [];
   for (const jf of allJsFiles) {
-    const code = fs.readFileSync(path.join(DIST, 'assets', jf), 'utf8');
+    const code = fs.readFileSync(path.join(DIST, 'static', jf), 'utf8');
     for (const tok of debugTokens) {
       if (code.includes(tok)) badDebug.push(`${jf}:${tok}`);
     }
@@ -265,6 +283,8 @@ try {
   const noWebglConsoleErrors = [];
   const cspViolations = [];
   let inNoWebglTest = false;
+  const offSiteRequests = new Set();
+  const origin = new URL(base).origin;
   ws.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.id && pending.has(msg.id)) {
@@ -274,7 +294,10 @@ try {
       else res(msg.result);
       return;
     }
-    if (msg.method === 'Runtime.exceptionThrown') {
+    if (msg.method === 'Network.requestWillBeSent') {
+      const { url } = msg.params.request;
+      if (!url.startsWith(`${origin}/`) && !/^(data|blob|about):/.test(url)) offSiteRequests.add(url);
+    } else if (msg.method === 'Runtime.exceptionThrown') {
       const ed = msg.params.exceptionDetails;
       const desc = ed?.exception?.description || ed?.exception?.value || ed?.text || 'exception';
       pageErrors.push(`${desc} @ ${ed?.url || ''}:${ed?.lineNumber ?? ''}`);
@@ -320,6 +343,7 @@ try {
 
   await cdp('Page.enable');
   await cdp('Runtime.enable');
+  await cdp('Network.enable');
 
   // 3. Static HTML CSP & JSON-LD checks on home page
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
@@ -355,6 +379,8 @@ try {
   assert('Theme switch has constant accessible name and toggles state', homeChecks.hasSwitchRole && homeChecks.swNameConstant && homeChecks.swToggled);
   assert('Carousel viewport has valid ARIA group role', homeChecks.vpRole === 'group');
   assert('Header logo loads', homeChecks.logoLoaded);
+  const fontsLoaded = await evalJs(`document.fonts.ready.then(() => [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '')))])`);
+  assert('Self-hosted Jost, Cormorant Garamond and IBM Plex Mono load', ['Jost', 'Cormorant Garamond', 'IBM Plex Mono'].every((n) => fontsLoaded.includes(n)), fontsLoaded.join(', '));
 
   // 4. Phone navigation menu visibility in BOTH dark and light modes (320..480px: 0 hidden links)
   const sideways = [];
@@ -525,6 +551,29 @@ try {
     }
   }
 
+  // 7b. Part names from the keyboard: focus the model, arrow to a part, Escape hides it.
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await navigateAndWait(`${base}/projects/signbridge-isl-translator.html`, 700);
+  const press = async (key, windowsVirtualKeyCode) => {
+    await cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key, code: key, windowsVirtualKeyCode });
+    await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key, windowsVirtualKeyCode });
+  };
+  const focusable = await evalJs(`(() => {
+    const s = document.querySelector('[data-pp-stage]');
+    s.scrollIntoView({ behavior: 'instant', block: 'center' });
+    s.focus();
+    return document.activeElement === s && Boolean(s.getAttribute('aria-label')) && !s.hasAttribute('aria-hidden');
+  })()`);
+  let spoken = '';
+  for (const end = Date.now() + 20000; !spoken && Date.now() < end; ) {
+    await press('ArrowRight', 39); // ignored until the model has formed
+    await new Promise((r) => setTimeout(r, 250));
+    spoken = await evalJs(`document.querySelector('.pp-tip[data-on="1"]') ? document.querySelector('.pp-live').textContent : ''`);
+  }
+  assert('Arrow keys name the parts of the focused 3D model', focusable && /\. Part 1 of \d+\.$/.test(spoken), spoken || 'no label');
+  await press('Escape', 27);
+  assert('Escape hides the part name', await evalJs(`document.querySelector('.pp-tip').getAttribute('data-on') === '0'`));
+
   // 8. Nested 404 page (/Portfolio/projects/missing-page.html)
   await navigateAndWait(`${base}/projects/missing-page.html`, 600);
   const notFound = await evalJs(`(() => {
@@ -598,6 +647,7 @@ try {
   await cdp('Network.setBlockedURLs', { urls: [] });
   await evalJs(`sessionStorage.removeItem('uav-nav')`);
 
+  assert('No requests to other sites', offSiteRequests.size === 0, [...offSiteRequests].join(' | '));
   assert('No uncaught page errors', pageErrors.length === 0, pageErrors.join(' | '));
   assert('No CSP violations', cspViolations.length === 0, cspViolations.join(' | '));
   assert('No console errors', consoleErrors.length === 0, consoleErrors.join(' | '));

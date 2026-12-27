@@ -1,6 +1,8 @@
 /* Model 3 overlay: live Neural Network lines, nodes, and travelling signal pulses. */
 
 import * as THREE from 'three';
+import { clamp, lerp, smoothstep, wrapTurn } from '../utils/device.js';
+import { MON_YAW } from './scene-constants.js';
 
 export function createNeuralNetworkOverlay({ G, BG, LM, V, IV, dot, rn, TAU }) {
     const Ls = [4, 6, 6, 3];
@@ -68,5 +70,42 @@ export function createNeuralNetworkOverlay({ G, BG, LM, V, IV, dot, rn, TAU }) {
     group.add(signals);
     group.scale.setScalar(1.18);
     G.add(group);
-    return { group, P, E, out, lm, pm, smat, signals, state, spos };
+    /** Place, fade and animate the overlay for this frame. */
+    const update = ({ pose, stage, swirlZ, lightMix, dt }) => {
+      const { netAlpha, netScale, netPosX, netPosY, netPosZ, netAlignT, netCharge } = pose;
+      const { t: tt, from: j0, to: j1 } = stage;
+      const blendPreview = smoothstep(clamp((tt - 0.15) / 0.7, 0, 1));
+      const workWeightPreview = (j0 === 2 ? 1 - blendPreview : 0) + (j1 === 2 ? blendPreview : 0);
+      group.visible = netAlpha > 0.008;
+      group.scale.setScalar(1.18 * netScale);
+      group.position.set(netPosX, netPosY, netPosZ);
+      lm.opacity = Math.min(
+        1,
+        (lerp(0.16, 0.24, workWeightPreview) + netCharge * 0.18) *
+          netAlpha *
+          lerp(1.0, 1.55, lightMix)
+      );
+      pm.opacity = Math.min(1, 0.98 + netCharge * 0.02) * netAlpha;
+      smat.opacity = Math.min(1, 0.95 + netCharge * 0.05) * netAlpha;
+      group.rotation.y = MON_YAW + wrapTurn(swirlZ - MON_YAW) * (1 - netAlignT);
+      if (netAlpha > 0.01) {
+        const a = signals.geometry.attributes.position.array;
+        for (let i = 0; i < state.length; i++) {
+          const s = state[i];
+          s.u += s.v * dt;
+          if (s.u >= 1) {
+            const next = out[E[s.e][1]];
+            s.e = next.length ? next[Math.floor(rn() * next.length)] : Math.floor(rn() * E.length);
+            s.u = 0;
+          }
+          const A0 = P[E[s.e][0]];
+          const B0 = P[E[s.e][1]];
+          a[i * 3] = A0.x + (B0.x - A0.x) * s.u;
+          a[i * 3 + 1] = A0.y + (B0.y - A0.y) * s.u;
+          a[i * 3 + 2] = A0.z + (B0.z - A0.z) * s.u;
+        }
+        signals.geometry.attributes.position.needsUpdate = true;
+      }
+    };
+    return { group, lm, pm, smat, signals, update };
   };

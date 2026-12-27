@@ -53,7 +53,7 @@ body.pp-body {
   --pp-svg-store-in: rgba(18, 17, 16, 0.28);
   --pp-pn-bg: rgba(255, 254, 252, 0.86);
   --pp-pn-hover: rgba(18, 17, 16, 0.05);
-  --pp-stage-glow: rgba(18, 17, 16, 0.045);
+  --pp-stage-glow: rgba(18, 17, 16, 0.018);
   --pp-stage-glow-zero: rgba(18, 17, 16, 0);
   --pp-tip-dot-border: rgba(18, 17, 16, 0.95);
   --pp-tip-dot-bg: rgba(255, 255, 255, 0.85);

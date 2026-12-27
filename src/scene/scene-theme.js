@@ -87,19 +87,19 @@ export function createSceneTheme(renderer) {
         brain.hm.color.copy(C_DARK_WHITE).lerp(C_LIGHT_INK, mix);
         brain.am.color.copy(C_DARK_WHITE).lerp(C_LIGHT_INK, mix);
         brain.sm.color.copy(C_DARK_WHITE).lerp(C_LIGHT_INK, mix);
-        brain.fm.size = lerp(0.02, 0.044, mix);
-        brain.nm.size = lerp(0.055, 0.088, mix);
-        brain.hm.size = lerp(0.083, 0.115, mix);
-        brain.am.size = lerp(0.135, 0.168, mix);
-        brain.sm.size = lerp(0.075, 0.13, mix);
+        brain.fm.size = lerp(0.02, 0.034, mix);
+        brain.nm.size = lerp(0.052, 0.074, mix);
+        brain.hm.size = lerp(0.076, 0.098, mix);
+        brain.am.size = lerp(0.118, 0.142, mix);
+        brain.sm.size = lerp(0.07, 0.112, mix);
 
         hands.boneMat.color.copy(C_DARK_IV).lerp(C_LIGHT_INK, mix);
         hands.jointMat.color.copy(C_DARK_IV).lerp(C_LIGHT_INK, mix);
         hands.tipMat.color.copy(C_DARK_WHITE).lerp(C_LIGHT_INK, mix);
         hands.stippleMat.color.copy(C_DARK_IV).lerp(C_HAND_STIPPLE_LIGHT, mix);
         hands.keyRingMat.color.copy(C_DARK_WHITE).lerp(C_LIGHT_INK, mix);
-        hands.jointMat.size = lerp(0.12, 0.15, mix);
-        hands.tipMat.size = lerp(0.2, 0.27, mix);
+        hands.jointMat.size = lerp(0.105, 0.128, mix);
+        hands.tipMat.size = lerp(0.175, 0.22, mix);
 
         if (spark) spark.mat.color.copy(C_DARK_SPARK).lerp(C_LIGHT_SPARK, mix);
       };

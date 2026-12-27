@@ -107,7 +107,7 @@ void main() {
     sin(p.z * 2.1 + uT * 1.3 + aS * 11.0),
     sin(p.x * 2.7 + uT * 1.9 + aS * 7.0)
   ) * 0.6;
-  p += 0.02 * vec3(
+  p += 0.011 * vec3(
     sin(uT * 1.1 + aS * 50.0),
     sin(uT * 1.3 + aS * 40.0),
     sin(uT * 1.7 + aS * 30.0)
@@ -137,16 +137,16 @@ void main() {
   float keyboardBlend = clamp(uScreenMix, 0.0, 1.0);
   float monWeight = uW.w * smoothstep(0.0, 1.0, uChain23);
   float glowSum = seamGlow + chainGlow;
-  float referenceSize = 1.15 + aS * 0.95 + w * 1.5 + aE * uW.x * 1.4 + glowSum * 1.35;
-  float monitorSize = 1.18 + aS * 0.98 + w * 1.5 + aE * uW.x * 1.4 + monWeight * 0.42 + chainGlow * 1.15;
+  float referenceSize = 1.02 + aS * 0.76 + w * 1.35 + aE * uW.x * 1.25 + glowSum * 1.2;
+  float monitorSize = 1.04 + aS * 0.72 + w * 1.35 + aE * uW.x * 1.25 + monWeight * 0.12 + chainGlow * 1.05;
   float sideFlag = smoothstep(0.08, 0.14, t5.x);
-  float sideSize = mix(0.96, 1.16, sideFlag);
-  float sceneSize = (1.10 + aL * 0.92 + w * 1.35) * sideSize * uPS;
+  float sideSize = mix(0.94, 1.12, sideFlag);
+  float sceneSize = (1.02 + aL * 0.76 + w * 1.2) * sideSize * uPS;
   float monoLight = uLight * (1.0 - uSceneMix);
   float robW = clamp(uW.x, 0.0, 1.0);
   float kbW = clamp(uW.w, 0.0, 1.0) * keyboardBlend;
-  float sizeScaleLight = mix(1.22, mix(1.06, 0.98, isFeature), robW);
-  sizeScaleLight = mix(sizeScaleLight, 0.98, kbW);
+  float sizeScaleLight = mix(1.06, mix(0.98, 0.92, isFeature), robW);
+  sizeScaleLight = mix(sizeScaleLight, 0.90, kbW);
   gl_PointSize = mix(mix(monitorSize, referenceSize, keyboardBlend), sceneSize, uSceneMix) * mix(1.0, sizeScaleLight, monoLight) * uPR * (17.55 / -mv.z);
 
   float referenceOpacity = 0.45 + aS * 0.45 + w * 0.4 + aE * uW.x * 0.6 + glowSum * 0.62;
@@ -167,11 +167,11 @@ varying float vA, vH, vSide, vLum, vEm, vRobW, vKbW;
 void main() {
   float d = length(gl_PointCoord - 0.5);
   if (d > 0.5) discard;
-  float aRobot = 1.0 - smoothstep(0.18, 0.45, d);
-  float aHuman = smoothstep(0.50, 0.06, d);
+  float aRobot = 1.0 - smoothstep(0.24, 0.46, d);
+  float aHuman = smoothstep(0.48, 0.12, d);
   float monoLight = uLight * (1.0 - vH);
-  float crispDot = mix(smoothstep(0.5, 0.24, d), smoothstep(0.5, 0.14, d), clamp(vRobW + vKbW, 0.0, 1.0));
-  float aMono = mix(smoothstep(0.5, 0.1, d), crispDot, monoLight);
+  float crispDot = mix(smoothstep(0.48, 0.26, d), smoothstep(0.48, 0.22, d), clamp(vRobW + vKbW, 0.0, 1.0));
+  float aMono = mix(smoothstep(0.48, 0.24, d), crispDot, monoLight);
   float a = mix(aMono, mix(aRobot, aHuman, vSide), vH);
   vec3 robotColDark = mix(vec3(0.58, 0.80, 1.0), vec3(0.93, 0.98, 1.0), vLum);
   vec3 humanColDark = mix(vec3(0.98, 0.82, 0.64), vec3(1.0, 0.95, 0.88), vLum);

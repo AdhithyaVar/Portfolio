@@ -156,7 +156,7 @@ export function buildMorphTargets({ robotData, brainData, contactScene: SCN, rn,
       if (pick < 0.36) {
         // Outer front bezel
         p = rectPoint(w, h, cy, frontZ);
-        p[2] += R2() * 0.022;
+        p[2] += R2() * 0.005;
         role = 0.0;
       } else if (pick < 0.54) {
         // Crisp inner screen aperture frame (interior left completely empty for HNET)
@@ -177,7 +177,7 @@ export function buildMorphTargets({ robotData, brainData, contactScene: SCN, rn,
         p = boxPoint(-1.18, 1.18, -1.86, -1.72, -0.68, 0.54);
       } else {
         // Minimal bottom-bezel power LED bar
-        p = [(rn() - 0.5) * 0.44, -1.01 + R2() * 0.015, frontZ + 0.03];
+        p = [(rn() - 0.5) * 0.44, -1.01 + R2() * 0.005, frontZ + 0.03];
         role = 0.0;
       }
       return { pos: monPose(p), role };
@@ -188,9 +188,9 @@ export function buildMorphTargets({ robotData, brainData, contactScene: SCN, rn,
       const pick = rn();
       let x;
       let z;
-      if (pick < 0.82) {
+      if (pick < 0.88) {
         const q = rn() < 0.14 ? KR[KR.length - 1] : KR[Math.floor(rn() * KR.length)];
-        if (rn() < 0.7) {
+        if (rn() < 0.82) {
           const e = Math.floor(rn() * 4);
           const s = rn();
           x = q[0] + (e < 2 ? (s - 0.5) * q[2] : (e === 2 ? -1 : 1) * (q[2] / 2));

@@ -20,7 +20,8 @@ export function createDotTexture() {
   const x2 = c2.getContext('2d');
   const gr = x2.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, 'rgba(255,255,255,1)');
-  gr.addColorStop(0.3, 'rgba(255,255,255,0.8)');
+  gr.addColorStop(0.42, 'rgba(255,255,255,0.92)');
+  gr.addColorStop(0.68, 'rgba(255,255,255,0.28)');
   gr.addColorStop(1, 'rgba(255,255,255,0)');
   x2.fillStyle = gr;
   x2.fillRect(0, 0, 64, 64);

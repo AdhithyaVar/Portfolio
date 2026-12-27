@@ -48,8 +48,8 @@ export function createRobotLightFill({ MT, UM, G, lowEnd, rn, R2 }) {
       const sx0 = MT.T[0][lo * 3];
       const sy0 = MT.T[0][lo * 3 + 1];
       const isBelly = Math.abs(pVal) < 0.5 && sy0 < -0.55 && sx0 > -0.78 && sx0 < 1.15 && MT.em[lo] <= 0.5;
-      const jit = isBelly ? 0.068 : Math.abs(pVal) < 0.5 ? 0.032 : 0.014;
-      const jitZ = isBelly ? 0.022 : Math.abs(pVal) < 0.5 ? 0.016 : 0.012;
+      const jit = isBelly ? 0.036 : Math.abs(pVal) < 0.5 ? 0.018 : 0.009;
+      const jitZ = isBelly ? 0.014 : Math.abs(pVal) < 0.5 ? 0.01 : 0.008;
       pos[k * 3] = sx0 + R2() * jit;
       pos[k * 3 + 1] = sy0 + R2() * jit;
       pos[k * 3 + 2] = MT.T[0][lo * 3 + 2] + R2() * jitZ;
@@ -131,14 +131,14 @@ void main() {
   vec3 vn = hasN > 0.5 ? normalize((viewMatrix * modelMatrix * vec4(ry(rn, uR.x), 0.0)).xyz) : vec3(0.0, 0.0, 1.0);
   float shellVis = 0.22 + 0.78 * smoothstep(-0.28, 0.28, vn.z);
   float visMul = mix(1.0, shellVis, hasN);
-  gl_PointSize = (1.05 + aS * 0.65 + w * 0.9) * uPR * (17.55 / -mv.z);
-  vA = clamp((0.48 + aS * 0.22) * partAlpha * visMul * uLight, 0.0, 1.0);
+  gl_PointSize = (0.94 + aS * 0.56 + w * 0.8) * uPR * (17.55 / -mv.z);
+  vA = clamp((0.46 + aS * 0.22) * partAlpha * visMul * uLight, 0.0, 1.0);
 }`,
       fragmentShader: `varying float vA;
 void main() {
   float d = length(gl_PointCoord - 0.5);
   if (d > 0.5) discard;
-  float a = smoothstep(0.5, 0.14, d) * vA;
+  float a = smoothstep(0.48, 0.22, d) * vA;
   gl_FragColor = vec4(0.0, 0.0, 0.0, a);
 }`,
     });

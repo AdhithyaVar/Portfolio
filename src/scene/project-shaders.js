@@ -3,7 +3,7 @@
 export const VERTEX_SHADER = [
   'attribute vec3 tTo;',
   'attribute float aS, aG;',
-  'uniform float uT, uPR, uAsp, uMix, uK, uAl, uHot, uHotE, uLight;',
+  'uniform float uT, uPR, uAsp, uMix, uK, uAl, uHot, uHotE, uLight, uDens;',
   'uniform vec2 uM, uRot;',
   'varying float vA;',
   'vec3 ry(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(c * v.x + s * v.z, v.y, -s * v.x + c * v.z); }',
@@ -15,7 +15,7 @@ export const VERTEX_SHADER = [
   '  float turb = sin(3.14159265 * m) * 0.42;',
   '  p += turb * vec3(sin(p.y * 2.3 + uT * 1.7 + aS * 20.0), sin(p.z * 2.1 + uT * 1.3 + aS * 11.0), sin(p.x * 2.7 + uT * 1.9 + aS * 7.0));',
   '  p = ry(p, (1.0 - m) * (1.4 + aS * 1.4));',
-  '  p += 0.014 * vec3(sin(uT * 1.1 + aS * 50.0), sin(uT * 1.3 + aS * 40.0), sin(uT * 1.7 + aS * 30.0));',
+  '  p += 0.008 * vec3(sin(uT * 1.1 + aS * 50.0), sin(uT * 1.3 + aS * 40.0), sin(uT * 1.7 + aS * 30.0));',
   '  p = rx(ry(p, uRot.x), uRot.y) * uK;',
   '  vec4 mv = viewMatrix * modelMatrix * vec4(p, 1.0);',
   '  vec4 cp = projectionMatrix * mv;',
@@ -24,8 +24,9 @@ export const VERTEX_SHADER = [
   '  mv.xy += normalize(d + vec2(0.0001)) * (w * 0.36 * uK) * (-mv.z / 17.55);',
   '  gl_Position = projectionMatrix * mv;',
   '  float on = (uHot > 0.5 && abs(aG - uHot) < 0.5) ? uHotE : 0.0;',
-  '  gl_PointSize = (1.3 + aS * 0.95 + w * 1.5 + on * 1.1) * mix(1.0, 1.26, uLight) * uPR * (17.55 / -mv.z);',
-  '  vA = (0.5 + aS * 0.45 + w * 0.4 + on * 0.5) * uAl * (1.0 - 0.5 * (uHotE - on));',
+  '  float lightScale = mix(1.0, 0.96 * uDens, uLight);',
+  '  gl_PointSize = (1.12 + aS * 0.72 + w * 1.25 + on * 0.95) * lightScale * uPR * (17.55 / -mv.z);',
+  '  vA = (0.5 + aS * 0.42 + w * 0.36 + on * 0.48) * uAl * (1.0 - 0.5 * (uHotE - on));',
   '}',
 ].join('\n');
 
@@ -35,9 +36,9 @@ export const FRAGMENT_SHADER = [
   'void main() {',
   '  float d = length(gl_PointCoord - 0.5);',
   '  if (d > 0.5) discard;',
-  '  float dotA = mix(smoothstep(0.5, 0.1, d), smoothstep(0.5, 0.24, d), uLight);',
-  '  float a = clamp(dotA * vA * mix(1.0, 1.12, uLight), 0.0, 1.0);',
-  '  vec3 col = mix(vec3(0.93, 0.91, 0.88), vec3(0.02, 0.02, 0.02), uLight);',
+  '  float dotA = mix(smoothstep(0.48, 0.22, d), smoothstep(0.48, 0.18, d), uLight);',
+  '  float a = clamp(dotA * vA * mix(1.0, 0.72, uLight), 0.0, 1.0);',
+  '  vec3 col = mix(vec3(0.93, 0.91, 0.88), vec3(0.08, 0.08, 0.09), uLight);',
   '  gl_FragColor = vec4(col * a, a);',
   '}',
 ].join('\n');

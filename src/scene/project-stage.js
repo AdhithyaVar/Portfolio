@@ -87,6 +87,7 @@ export function mountProjectStage(host) {
     uHot: { value: 0 },
     uHotE: { value: 0 },
     uLight: { value: initLight },
+    uDens: { value: 1 },
     uM: { value: new THREE.Vector2(9, 9) },
     uRot: { value: new THREE.Vector2() },
   };
@@ -130,6 +131,7 @@ export function mountProjectStage(host) {
     baseK = (FIT * Math.min(w, h) * (VIEW_H / h)) / PM.RADIUS;
     uniforms.uAsp.value = w / h;
     uniforms.uPR.value = dpr;
+    uniforms.uDens.value = clamp(Math.min(w, h) / 520, 0.62, 1.0);
     sized = true;
     labels.clear();
     return true;
